@@ -1,0 +1,2278 @@
+<!doctype html>
+<html lang="th" class="dark">
+<head>
+<meta charset="utf-8" />
+<title>Nebula — Project Management</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['"Plus Jakarta Sans"','ui-sans-serif','system-ui'],
+        mono: ['"JetBrains Mono"','ui-monospace','monospace']
+      }
+    }
+  }
+}
+</script>
+<style>
+/* ───── BASE ───── */
+:root{
+  --bg-0:#070612;
+  --bg-1:#0c0a1f;
+  --bg-2:#13102b;
+  --glass:rgba(255,255,255,0.04);
+  --glass-strong:rgba(255,255,255,0.07);
+  --stroke:rgba(255,255,255,0.08);
+  --stroke-2:rgba(255,255,255,0.14);
+  --text:#EAE7FF;
+  --muted:#8B85B8;
+  --indigo:#6366F1;
+  --purple:#A855F7;
+  --cyan:#22D3EE;
+  --pink:#EC4899;
+  --emerald:#34D399;
+  --amber:#FBBF24;
+  --rose:#FB7185;
+}
+html.light{
+  --bg-0:#F6F5FB; --bg-1:#EEEAFC; --bg-2:#E2DCFA;
+  --glass:rgba(255,255,255,0.65); --glass-strong:rgba(255,255,255,0.85);
+  --stroke:rgba(20,15,55,0.10); --stroke-2:rgba(20,15,55,0.16);
+  --text:#1A1538; --muted:#615C8C;
+}
+html, body{ background: var(--bg-0); color: var(--text); }
+body{
+  font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif;
+  min-height:100vh;
+  background:
+    radial-gradient(900px 600px at 8% -10%, rgba(99,102,241,0.25), transparent 60%),
+    radial-gradient(800px 700px at 100% 10%, rgba(168,85,247,0.22), transparent 60%),
+    radial-gradient(900px 600px at 50% 110%, rgba(34,211,238,0.18), transparent 60%),
+    var(--bg-0);
+  background-attachment: fixed;
+}
+html.light body{
+  background:
+    radial-gradient(900px 600px at 8% -10%, rgba(99,102,241,0.20), transparent 60%),
+    radial-gradient(800px 700px at 100% 10%, rgba(168,85,247,0.18), transparent 60%),
+    radial-gradient(900px 600px at 50% 110%, rgba(34,211,238,0.14), transparent 60%),
+    var(--bg-0);
+}
+
+/* ───── ATOMS ───── */
+.glass{
+  background: var(--glass);
+  border:1px solid var(--stroke);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+}
+.glass-strong{
+  background: var(--glass-strong);
+  border:1px solid var(--stroke-2);
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+}
+.neu{
+  background: linear-gradient(145deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01));
+  box-shadow:
+    inset 1px 1px 0 rgba(255,255,255,0.06),
+    inset -1px -1px 0 rgba(0,0,0,0.25),
+    8px 8px 24px rgba(0,0,0,0.35),
+    -2px -2px 12px rgba(255,255,255,0.02);
+}
+html.light .neu{
+  background: linear-gradient(145deg, #ffffff, #ece8fb);
+  box-shadow:
+    inset 1px 1px 0 rgba(255,255,255,0.9),
+    inset -1px -1px 0 rgba(20,15,55,0.06),
+    8px 8px 24px rgba(20,15,55,0.08),
+    -2px -2px 10px rgba(255,255,255,0.9);
+}
+.brand-gradient{
+  background: linear-gradient(135deg, #6366F1 0%, #A855F7 50%, #22D3EE 100%);
+}
+.text-gradient{
+  background: linear-gradient(135deg, #818CF8 0%, #C084FC 50%, #67E8F9 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.ring-gradient{ position:relative; }
+.ring-gradient::before{
+  content:""; position:absolute; inset:-1px; border-radius:inherit; padding:1px;
+  background: linear-gradient(135deg, rgba(99,102,241,0.7), rgba(168,85,247,0.4), rgba(34,211,238,0.6));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  pointer-events:none;
+}
+
+/* ───── BUTTONS ───── */
+.btn-gradient{
+  background: linear-gradient(135deg, #6366F1, #A855F7);
+  box-shadow: 0 8px 30px -8px rgba(168,85,247,0.6), inset 0 1px 0 rgba(255,255,255,0.18);
+  transition: transform .2s, box-shadow .2s, filter .2s;
+}
+.btn-gradient:hover{ transform: translateY(-1px); box-shadow: 0 14px 36px -10px rgba(168,85,247,0.7), 0 0 0 1px rgba(255,255,255,0.06) inset; filter: brightness(1.08); }
+.btn-gradient:active{ transform: translateY(0); }
+.btn-ghost{ border:1px solid var(--stroke-2); transition: all .2s; }
+.btn-ghost:hover{ background: var(--glass-strong); transform: translateY(-1px); }
+
+/* Ripple */
+.ripple{ position: relative; overflow: hidden; }
+.ripple .ripple-ink{
+  position:absolute; border-radius:9999px; transform: scale(0); pointer-events:none;
+  background: rgba(255,255,255,0.35); animation: rip .6s ease-out;
+}
+@keyframes rip { to { transform: scale(8); opacity:0; } }
+
+/* ───── SCROLLBARS ───── */
+.scroll-thin::-webkit-scrollbar{ width:8px; height:8px; }
+.scroll-thin::-webkit-scrollbar-thumb{ background: linear-gradient(180deg,#6366F1,#A855F7); border-radius:8px; }
+.scroll-thin::-webkit-scrollbar-track{ background: transparent; }
+
+/* ───── ANIMATIONS ───── */
+@keyframes fadeUp { from{opacity:0; transform: translateY(10px);} to{opacity:1; transform:none;} }
+@keyframes fadeIn { from{opacity:0;} to{opacity:1;} }
+.fade-up { animation: fadeUp .5s cubic-bezier(.2,.7,.2,1) both; }
+.fade-in { animation: fadeIn .35s ease-out both; }
+@keyframes float { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-6px);} }
+.float { animation: float 5s ease-in-out infinite; }
+@keyframes pulseGlow{ 0%,100%{ box-shadow: 0 0 0 0 rgba(168,85,247,0.45);} 50%{ box-shadow: 0 0 0 14px rgba(168,85,247,0);} }
+.pulse-glow{ animation: pulseGlow 2.2s ease-out infinite; }
+@keyframes spinSlow{ to{transform: rotate(360deg);} }
+.spin-slow{ animation: spinSlow 14s linear infinite; }
+
+/* Card hover */
+.card-hover{ transition: transform .25s cubic-bezier(.2,.7,.2,1), box-shadow .25s, border-color .25s; }
+.card-hover:hover{
+  transform: translateY(-3px) scale(1.005);
+  border-color: rgba(168,85,247,0.45);
+  box-shadow: 0 16px 40px -12px rgba(99,102,241,0.35), 0 0 0 1px rgba(168,85,247,0.18) inset;
+}
+
+/* Sidebar nav active */
+.nav-item{ position:relative; transition: all .2s; }
+.nav-item:hover{ background: var(--glass-strong); }
+.nav-item.active{
+  background: linear-gradient(90deg, rgba(99,102,241,0.18), rgba(168,85,247,0.06) 60%, transparent);
+  color: var(--text);
+}
+.nav-item.active::before{
+  content:""; position:absolute; left:-1px; top:8px; bottom:8px; width:3px; border-radius:3px;
+  background: linear-gradient(180deg, #818CF8, #C084FC, #67E8F9);
+  box-shadow: 0 0 10px rgba(168,85,247,0.7);
+}
+
+/* Drag */
+.dragging{ opacity:.4; transform: rotate(2deg) scale(.98); }
+.drop-active{
+  background: linear-gradient(180deg, rgba(99,102,241,0.10), rgba(168,85,247,0.06));
+  outline: 1.5px dashed rgba(168,85,247,0.6);
+  outline-offset:-6px;
+}
+
+/* Views */
+[data-view]:not(.active){ display:none; }
+[data-pview]:not(.active){ display:none; }
+
+/* Checkbox */
+.check{ width:18px; height:18px; border:1.5px solid rgba(255,255,255,0.20); border-radius:6px; display:inline-grid; place-items:center; transition:.2s; flex-shrink:0; cursor:pointer;}
+.check:hover{ border-color: var(--purple); }
+.check.done{ background: linear-gradient(135deg,#6366F1,#A855F7); border-color: transparent; }
+html.light .check{ border-color: rgba(20,15,55,0.25); }
+
+/* Status dot */
+.dot{ width:8px; height:8px; border-radius:9999px; box-shadow: 0 0 8px currentColor; }
+
+/* Modal */
+.backdrop{ background: rgba(7,6,18,0.65); backdrop-filter: blur(10px); }
+html.light .backdrop{ background: rgba(120,100,200,0.20); }
+
+/* Skeleton */
+@keyframes shimmer { 0%{ background-position: -400px 0; } 100%{ background-position: 400px 0; } }
+.skeleton{
+  background: linear-gradient(90deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.10) 50%, rgba(255,255,255,0.04) 100%);
+  background-size: 800px 100%;
+  animation: shimmer 1.4s linear infinite;
+  border-radius: 8px;
+}
+
+/* Confetti pieces */
+.confetti-piece{ position: fixed; width:10px; height:14px; pointer-events:none; z-index:80; will-change: transform, opacity; border-radius:2px; }
+
+/* Avatar stack */
+.avstack > * + *{ margin-left: -10px; }
+.av{ box-shadow: 0 0 0 2px var(--bg-1); }
+
+/* Toggle pill */
+.seg{ background: var(--glass); border:1px solid var(--stroke); border-radius: 12px; padding:4px; display:inline-flex; gap:2px; }
+.seg button{ padding:6px 12px; border-radius:8px; font-size:12.5px; color: var(--muted); transition:.2s; }
+.seg button.on{ background: linear-gradient(135deg, rgba(99,102,241,0.25), rgba(168,85,247,0.20)); color: var(--text); box-shadow: inset 0 0 0 1px rgba(168,85,247,0.35); }
+
+/* Inputs */
+.inp{ background: var(--glass); border:1px solid var(--stroke); border-radius: 10px; padding:8px 12px; color: var(--text); font-size:13px; outline:none; transition:.2s; width:100%; }
+.inp:focus{ border-color: rgba(168,85,247,0.6); box-shadow: 0 0 0 3px rgba(168,85,247,0.18); background: var(--glass-strong); }
+.inp::placeholder{ color: var(--muted); }
+
+/* FAB */
+.fab{ position: fixed; right: 24px; bottom: 24px; width: 60px; height:60px; border-radius: 9999px; z-index: 30; display:grid; place-items:center; color:#fff; }
+
+/* Sidebar collapsed */
+.app.collapsed .side{ width: 76px; }
+.app.collapsed .nav-label, .app.collapsed .side-section-label, .app.collapsed .brand-text, .app.collapsed .me-text, .app.collapsed .nav-badge { display:none; }
+.app.collapsed .nav-item{ justify-content:center; padding-left:0; padding-right:0; }
+.app.collapsed .side-search{ display:none; }
+.side{ transition: width .25s cubic-bezier(.2,.7,.2,1); }
+
+/* Tooltip */
+.tip{ position:relative; }
+.tip[data-tip]:hover::after{
+  content: attr(data-tip);
+  position:absolute; left:100%; top:50%; transform: translate(8px,-50%);
+  background:#0a0820; color:#fff; padding:5px 9px; border-radius:6px; font-size:11.5px; white-space:nowrap;
+  border:1px solid rgba(255,255,255,0.08); z-index:50; pointer-events:none;
+}
+
+/* Mobile drawer */
+@media (max-width: 900px){
+  .side{ position: fixed; inset: 0 auto 0 0; z-index: 50; transform: translateX(-100%); }
+  .app.drawer-open .side{ transform: translateX(0); }
+  .app.drawer-open .scrim{ display:block; }
+  .scrim{ display:none; position: fixed; inset:0; background: rgba(0,0,0,0.55); z-index:40; backdrop-filter: blur(4px); }
+}
+
+/* progress bar inner gradient */
+.bar-fill{ background: linear-gradient(90deg, #6366F1, #A855F7, #22D3EE); position: relative; }
+.bar-fill::after{
+  content:""; position:absolute; inset:0; opacity:.7;
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.45) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: shimmer 2.2s linear infinite;
+}
+
+/* badge */
+.badge{ display:inline-flex; align-items:center; gap:6px; padding:3px 8px; border-radius: 9999px; font-size:11px; border:1px solid var(--stroke); }
+
+/* priority chip colors */
+.prio-urgent{ background: rgba(251,113,133,0.12); border-color: rgba(251,113,133,0.35); color:#FCA5B5; }
+.prio-high  { background: rgba(251,191,36,0.10); border-color: rgba(251,191,36,0.30); color:#FCD34D; }
+.prio-med   { background: rgba(99,102,241,0.12); border-color: rgba(99,102,241,0.30); color:#A5B4FC; }
+.prio-low   { background: rgba(139,133,184,0.10); border-color: rgba(139,133,184,0.30); color:#B8B3D8; }
+
+/* labels */
+.lbl{ display:inline-block; padding:2px 8px; border-radius: 6px; font-size: 11px; font-weight:500; }
+.lbl-design{ background: rgba(168,85,247,0.15); color:#D8B4FE; }
+.lbl-frontend{ background: rgba(99,102,241,0.15); color:#A5B4FC; }
+.lbl-backend{ background: rgba(34,211,238,0.15); color:#67E8F9; }
+.lbl-bug{ background: rgba(251,113,133,0.15); color:#FCA5B5; }
+.lbl-research{ background: rgba(52,211,153,0.15); color:#6EE7B7; }
+.lbl-content{ background: rgba(251,191,36,0.15); color:#FCD34D; }
+
+/* Count up reserves */
+.num{ font-variant-numeric: tabular-nums; }
+
+/* ═══════════════ LOGIN ═══════════════ */
+.login-bg{
+  position: fixed; inset: 0; z-index: 100; overflow: hidden;
+  background:
+    radial-gradient(900px 600px at 8% -10%, rgba(99,102,241,0.35), transparent 60%),
+    radial-gradient(800px 700px at 100% 10%, rgba(168,85,247,0.30), transparent 60%),
+    radial-gradient(900px 600px at 50% 110%, rgba(34,211,238,0.22), transparent 60%),
+    var(--bg-0);
+}
+.login-bg::before, .login-bg::after{
+  content:""; position:absolute; width:520px; height:520px; border-radius:50%;
+  background: conic-gradient(from 90deg, #6366F1, #A855F7, #22D3EE, #EC4899, #6366F1);
+  filter: blur(80px); opacity: .35; animation: spinSlow 22s linear infinite;
+}
+.login-bg::before{ top:-160px; left:-160px; }
+.login-bg::after { bottom:-200px; right:-180px; animation-direction: reverse; }
+
+.login-card{ position: relative; z-index: 2; }
+.role-pill{ display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:9999px; font-size:10.5px; font-weight:600; letter-spacing:.08em; text-transform: uppercase; }
+.role-admin{ background: linear-gradient(135deg, rgba(168,85,247,0.3), rgba(99,102,241,0.3)); color:#E9D5FF; border:1px solid rgba(168,85,247,0.45); }
+.role-member{ background: rgba(255,255,255,0.06); color: rgba(234,231,255,0.7); border:1px solid rgba(255,255,255,0.10); }
+.admin-only-hidden{ display:none !important; }
+
+@keyframes shake { 10%,90%{transform:translateX(-1px);} 20%,80%{transform:translateX(2px);} 30%,50%,70%{transform:translateX(-4px);} 40%,60%{transform:translateX(4px);} }
+.shake{ animation: shake .5s; }
+
+/* ═════════════ LIGHT MODE OVERRIDES ═════════════ */
+html.light .text-white          { color: rgba(26,21,56,1) !important; }
+html.light .text-white\/90      { color: rgba(26,21,56,0.92) !important; }
+html.light .text-white\/80      { color: rgba(26,21,56,0.85) !important; }
+html.light .text-white\/70      { color: rgba(26,21,56,0.75) !important; }
+html.light .text-white\/60      { color: rgba(26,21,56,0.65) !important; }
+html.light .text-white\/50      { color: rgba(26,21,56,0.55) !important; }
+html.light .text-white\/40      { color: rgba(26,21,56,0.45) !important; }
+html.light .text-white\/30      { color: rgba(26,21,56,0.35) !important; }
+html.light .text-white\/20      { color: rgba(26,21,56,0.22) !important; }
+
+/* hover variants */
+html.light .hover\:text-white:hover { color: rgba(26,21,56,1) !important; }
+
+/* surfaces & borders */
+html.light .bg-white\/5         { background: rgba(20,15,55,0.045) !important; }
+html.light .bg-white\/10        { background: rgba(20,15,55,0.08) !important; }
+html.light .bg-white\/20        { background: rgba(20,15,55,0.12) !important; }
+html.light .bg-white\/\[0\.02\] { background: rgba(20,15,55,0.025) !important; }
+html.light .bg-white\/\[0\.03\] { background: rgba(20,15,55,0.035) !important; }
+html.light .bg-white\/\[0\.04\] { background: rgba(20,15,55,0.045) !important; }
+html.light .hover\:bg-white\/5:hover  { background: rgba(20,15,55,0.05) !important; }
+html.light .hover\:bg-white\/10:hover { background: rgba(20,15,55,0.08) !important; }
+html.light .hover\:bg-white\/\[0\.03\]:hover { background: rgba(20,15,55,0.035) !important; }
+html.light .hover\:bg-white\/\[0\.04\]:hover { background: rgba(20,15,55,0.045) !important; }
+
+html.light .border-white\/5     { border-color: rgba(20,15,55,0.06) !important; }
+html.light .border-white\/10    { border-color: rgba(20,15,55,0.10) !important; }
+html.light .border-white\/20    { border-color: rgba(20,15,55,0.16) !important; }
+html.light .divide-white\/5  > * + * { border-color: rgba(20,15,55,0.06) !important; }
+html.light .divide-white\/10 > * + * { border-color: rgba(20,15,55,0.10) !important; }
+html.light .hover\:border-white\/20:hover { border-color: rgba(20,15,55,0.20) !important; }
+
+/* placeholder & accents */
+html.light .placeholder\:text-white\/30::placeholder { color: rgba(26,21,56,0.40) !important; }
+html.light .placeholder\:text-white\/40::placeholder { color: rgba(26,21,56,0.45) !important; }
+
+/* avatar ring & confetti border-color tweak so initials still read */
+html.light .av                  { box-shadow: 0 0 0 2px var(--bg-0) !important; }
+
+/* glass cards: brighten in light mode */
+html.light .glass               { background: rgba(255,255,255,0.65) !important; border-color: rgba(20,15,55,0.08) !important; }
+html.light .glass-strong        { background: rgba(255,255,255,0.86) !important; border-color: rgba(20,15,55,0.12) !important; }
+
+/* neumorphism remap already in .neu block above (light branch) — ensure inputs read */
+html.light .inp                 { background: rgba(255,255,255,0.85) !important; border-color: rgba(20,15,55,0.12) !important; color: var(--text) !important; }
+html.light .inp::placeholder    { color: rgba(26,21,56,0.45) !important; }
+html.light .inp:focus           { background: #fff !important; border-color: rgba(168,85,247,0.55) !important; }
+
+/* sidebar nav active in light */
+html.light .nav-item.active     { background: linear-gradient(90deg, rgba(99,102,241,0.18), rgba(168,85,247,0.10) 60%, transparent) !important; color: var(--text) !important; }
+
+/* sidebar profile online dot border ring uses --bg-0 already */
+html.light .scrim               { background: rgba(60,40,120,0.30) !important; }
+
+/* role pills */
+html.light .role-admin          { background: linear-gradient(135deg, rgba(168,85,247,0.18), rgba(99,102,241,0.18)) !important; color:#4C1D95 !important; border-color: rgba(168,85,247,0.40) !important; }
+html.light .role-member         { background: rgba(20,15,55,0.05) !important; color: rgba(26,21,56,0.75) !important; border-color: rgba(20,15,55,0.12) !important; }
+
+/* segmented control */
+html.light .seg                 { background: rgba(255,255,255,0.7) !important; border-color: rgba(20,15,55,0.10) !important; }
+html.light .seg button          { color: rgba(26,21,56,0.55) !important; }
+html.light .seg button.on       { background: linear-gradient(135deg, rgba(99,102,241,0.18), rgba(168,85,247,0.14)) !important; color: rgba(26,21,56,1) !important; box-shadow: inset 0 0 0 1px rgba(168,85,247,0.30) !important; }
+
+/* badge / label readability in light */
+html.light .badge               { background: rgba(255,255,255,0.6) !important; border-color: rgba(20,15,55,0.10) !important; color: rgba(26,21,56,0.85) !important; }
+
+/* command palette & detail backdrop softer in light */
+html.light .backdrop            { background: rgba(120,100,200,0.18) !important; }
+
+/* topbar online status border on avatars */
+html.light .relative > .border-\[\#0c0a1f\] { border-color: var(--bg-0) !important; }
+
+/* prio chips: dim text becomes readable */
+html.light .prio-urgent { color:#9F1239 !important; background: rgba(251,113,133,0.18) !important; }
+html.light .prio-high   { color:#92400E !important; background: rgba(251,191,36,0.22) !important; }
+html.light .prio-med    { color:#3730A3 !important; background: rgba(99,102,241,0.18) !important; }
+html.light .prio-low    { color:#44415F !important; background: rgba(20,15,55,0.08) !important; }
+
+html.light .lbl-design  { color:#6B21A8 !important; }
+html.light .lbl-frontend{ color:#3730A3 !important; }
+html.light .lbl-backend { color:#155E75 !important; }
+html.light .lbl-bug     { color:#9F1239 !important; }
+html.light .lbl-research{ color:#065F46 !important; }
+html.light .lbl-content { color:#92400E !important; }
+
+/* sidebar borders specifically */
+html.light aside.side           { background: rgba(255,255,255,0.7) !important; border-right-color: rgba(20,15,55,0.08) !important; }
+html.light header.glass         { background: rgba(255,255,255,0.78) !important; border-bottom-color: rgba(20,15,55,0.08) !important; }
+
+/* fix scrollbar contrast */
+html.light .scroll-thin::-webkit-scrollbar-thumb { background: linear-gradient(180deg,#6366F1,#A855F7) !important; }
+html.light .scroll-thin::-webkit-scrollbar-track { background: rgba(20,15,55,0.03); }
+
+/* dot fallback color */
+html.light .dot { box-shadow: 0 0 6px currentColor; }
+</style>
+</head>
+<body class="text-[14px]">
+
+<!-- ═══════════════ LOGIN SCREEN ═══════════════ -->
+<div id="loginScreen" class="login-bg flex items-center justify-center px-4">
+  <div class="login-card glass-strong ring-gradient rounded-3xl w-full max-w-[440px] p-8 fade-up">
+    <div class="flex items-center gap-3 mb-7">
+      <div class="w-11 h-11 rounded-xl brand-gradient grid place-items-center shadow-lg shadow-purple-500/40 float">
+        <svg viewBox="0 0 24 24" class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14 L9 9 L13 13 L20 6"/><circle cx="20" cy="6" r="1.6" fill="currentColor"/></svg>
+      </div>
+      <div class="leading-tight">
+        <div class="text-[20px] font-bold tracking-tight">Nebula<span class="text-gradient">.</span></div>
+        <div class="text-[11px] text-white/50 font-medium">Project Management Workspace</div>
+      </div>
+    </div>
+
+    <h1 class="text-[26px] font-bold tracking-tight mb-1">Welcome back</h1>
+    <p class="text-[13px] text-white/60 mb-6">Sign in to continue to your workspace.</p>
+
+    <form id="loginForm" onsubmit="doLogin(event)" class="space-y-3.5">
+      <label class="block">
+        <span class="text-[10.5px] uppercase tracking-[0.12em] text-white/50">Email</span>
+        <input name="email" type="email" required autocomplete="username" placeholder="you@acme.studio" class="inp mt-1.5 text-[14px]"/>
+      </label>
+      <label class="block">
+        <div class="flex items-center justify-between">
+          <span class="text-[10.5px] uppercase tracking-[0.12em] text-white/50">Password</span>
+          <a class="text-[11px] text-white/50 hover:text-white cursor-pointer">Forgot?</a>
+        </div>
+        <input name="password" type="password" required autocomplete="current-password" placeholder="••••••••" class="inp mt-1.5 text-[14px]"/>
+      </label>
+
+      <div id="loginError" class="hidden text-[12px] text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-lg px-3 py-2">Invalid credentials. Try the demo accounts below.</div>
+
+      <label class="flex items-center gap-2 text-[12.5px] text-white/60">
+        <input type="checkbox" checked class="accent-purple-500 w-4 h-4"/> Keep me signed in
+      </label>
+
+      <button type="submit" class="btn-gradient ripple w-full h-11 rounded-xl text-[14px] font-semibold text-white flex items-center justify-center gap-2 mt-2">
+        Sign in
+        <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+      </button>
+    </form>
+
+    <div class="flex items-center gap-3 my-6">
+      <div class="flex-1 h-px bg-white/10"></div>
+      <div class="text-[10.5px] uppercase tracking-[0.14em] text-white/40">Or use demo</div>
+      <div class="flex-1 h-px bg-white/10"></div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-2">
+      <button onclick="quickLogin('admin')" class="btn-ghost ripple p-3 rounded-xl text-left transition group">
+        <div class="flex items-center justify-between mb-1">
+          <span class="role-pill role-admin">Admin</span>
+          <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 text-white/40 group-hover:text-white group-hover:translate-x-0.5 transition" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </div>
+        <div class="text-[12.5px] font-semibold">Maya Karim</div>
+        <div class="text-[10.5px] text-white/40 font-mono truncate">admin@acme.studio</div>
+      </button>
+      <button onclick="quickLogin('member')" class="btn-ghost ripple p-3 rounded-xl text-left transition group">
+        <div class="flex items-center justify-between mb-1">
+          <span class="role-pill role-member">Member</span>
+          <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 text-white/40 group-hover:text-white group-hover:translate-x-0.5 transition" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </div>
+        <div class="text-[12.5px] font-semibold">June Tanaka</div>
+        <div class="text-[10.5px] text-white/40 font-mono truncate">june@acme.studio</div>
+      </button>
+    </div>
+
+    <div class="mt-6 pt-5 border-t border-white/10 text-center text-[11.5px] text-white/40">
+      Demo passwords: <span class="font-mono text-white/70">admin123</span> · <span class="font-mono text-white/70">member123</span>
+    </div>
+  </div>
+</div>
+
+<div id="app" class="app min-h-screen flex hidden">
+
+  <!-- ═══════════════ SIDEBAR ═══════════════ -->
+  <aside class="side glass w-[260px] shrink-0 flex flex-col h-screen sticky top-0">
+
+    <!-- Brand -->
+    <div class="px-5 pt-5 pb-4 flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl brand-gradient grid place-items-center shadow-lg shadow-purple-500/40 relative overflow-hidden">
+        <svg viewBox="0 0 24 24" class="w-5 h-5 text-white relative z-10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 14 L9 9 L13 13 L20 6"/>
+          <circle cx="20" cy="6" r="1.6" fill="currentColor"/>
+        </svg>
+      </div>
+      <div class="brand-text leading-tight">
+        <div class="text-[16px] font-bold tracking-tight">Nebula<span class="text-gradient">.</span></div>
+        <div class="text-[10.5px] text-white/50 font-medium">Acme Workspace</div>
+      </div>
+      <button onclick="toggleSidebar()" class="ml-auto w-7 h-7 rounded-lg hover:bg-white/5 grid place-items-center text-white/50 hover:text-white transition tip" data-tip="Collapse">
+        <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 12h10M4 19h16"/></svg>
+      </button>
+    </div>
+
+    <!-- Search -->
+    <button onclick="openCmd()" class="side-search mx-3 mb-3 flex items-center gap-2.5 px-3 py-2 rounded-xl glass border border-white/10 text-[12.5px] text-white/50 hover:text-white hover:border-white/20 transition group">
+      <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span>Search anything…</span>
+      <span class="ml-auto font-mono text-[10px] px-1.5 py-0.5 rounded border border-white/10 group-hover:border-white/20">⌘K</span>
+    </button>
+
+    <!-- Nav -->
+    <nav class="px-2 flex-1 overflow-y-auto scroll-thin">
+      <div class="side-section-label px-3 pt-1 pb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/40">Workspace</div>
+
+      <a data-nav="dashboard" class="nav-item active flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13.5px] cursor-pointer text-white/70 tip" data-tip="Dashboard">
+        <svg viewBox="0 0 24 24" class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        <span class="nav-label">Dashboard</span>
+      </a>
+      <a data-nav="projects" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13.5px] cursor-pointer text-white/70 tip" data-tip="Projects">
+        <svg viewBox="0 0 24 24" class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <span class="nav-label">Projects</span>
+        <span class="nav-badge ml-auto text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-white/5 text-white/50">5</span>
+      </a>
+      <a data-nav="tasks" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13.5px] cursor-pointer text-white/70 tip" data-tip="Tasks">
+        <svg viewBox="0 0 24 24" class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h12M9 12h12M9 18h12"/><rect x="3" y="4.5" width="3" height="3" rx=".6"/><rect x="3" y="10.5" width="3" height="3" rx=".6"/><rect x="3" y="16.5" width="3" height="3" rx=".6"/></svg>
+        <span class="nav-label">Tasks</span>
+        <span class="nav-badge ml-auto text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-gradient-to-r from-indigo-500/30 to-purple-500/30 text-white/80" id="navTaskCount">—</span>
+      </a>
+      <a data-nav="calendar" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13.5px] cursor-pointer text-white/70 tip" data-tip="Calendar">
+        <svg viewBox="0 0 24 24" class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+        <span class="nav-label">Calendar</span>
+      </a>
+      <a data-nav="team" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13.5px] cursor-pointer text-white/70 tip" data-tip="Team">
+        <svg viewBox="0 0 24 24" class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="3.4"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="8" r="2.5"/><path d="M15 14h.5c2.5 0 4.5 2 4.5 4.5"/></svg>
+        <span class="nav-label">Team</span>
+      </a>
+      <a data-nav="reports" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13.5px] cursor-pointer text-white/70 tip" data-tip="Reports">
+        <svg viewBox="0 0 24 24" class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+        <span class="nav-label">Reports</span>
+      </a>
+      <a data-nav="admin" data-admin-only class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13.5px] cursor-pointer text-white/70 tip" data-tip="Admin">
+        <svg viewBox="0 0 24 24" class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.5 9 8 11 4.5-2 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/></svg>
+        <span class="nav-label">Admin</span>
+        <span class="nav-badge ml-auto text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-gradient-to-r from-indigo-500/30 to-purple-500/30 text-white/80">●</span>
+      </a>
+      <a data-nav="settings" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13.5px] cursor-pointer text-white/70 tip" data-tip="Settings">
+        <svg viewBox="0 0 24 24" class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06A2 2 0 1 1 4.13 16.93l.06-.06A1.7 1.7 0 0 0 4.53 15a1.7 1.7 0 0 0-1.55-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.64 8.86a1.7 1.7 0 0 0-.34-1.87l-.06-.06A2 2 0 1 1 7.07 4.1l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.03-1.55V3a2 2 0 1 1 4 0v.09c0 .66.39 1.26 1 1.51a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9c.26.62.85 1.01 1.51 1.03H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>
+        <span class="nav-label">Settings</span>
+      </a>
+
+      <div class="side-section-label flex items-center justify-between px-3 pt-5 pb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/40">
+        <span>Projects</span>
+        <button onclick="openProjectModal()" class="hover:text-white"><svg viewBox="0 0 24 24" class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+      </div>
+      <div id="projNav" class="space-y-0.5"></div>
+    </nav>
+
+    <!-- Me -->
+    <div class="border-t border-white/10 p-3 flex items-center gap-2.5">
+      <div class="relative">
+        <div class="w-9 h-9 rounded-xl brand-gradient grid place-items-center text-white text-[12px] font-bold">MK</div>
+        <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#0c0a1f]"></span>
+      </div>
+      <div class="me-text leading-tight flex-1 min-w-0">
+        <div class="text-[12.5px] font-semibold truncate flex items-center gap-1.5"><span id="meName">Maya Karim</span></div>
+        <div class="text-[10.5px] text-white/40 truncate flex items-center gap-1.5"><span id="meRoleBadge" class="role-pill role-admin">Admin</span></div>
+      </div>
+      <button onclick="doLogout()" class="me-text w-8 h-8 rounded-lg hover:bg-white/5 grid place-items-center text-white/60 hover:text-rose-300 transition tip" data-tip="Sign out">
+        <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 17l5-5-5-5M21 12H9M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6"/></svg>
+      </button>
+      <button onclick="toggleTheme()" class="me-text w-8 h-8 rounded-lg hover:bg-white/5 grid place-items-center text-white/60 hover:text-white transition tip" data-tip="Theme">
+        <svg id="iconMoon" viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+        <svg id="iconSun" viewBox="0 0 24 24" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <div class="scrim" onclick="document.getElementById('app').classList.remove('drawer-open')"></div>
+
+  <!-- ═══════════════ MAIN ═══════════════ -->
+  <main class="flex-1 min-w-0 flex flex-col">
+
+    <!-- Topbar -->
+    <header class="sticky top-0 z-20 h-16 px-4 md:px-7 glass border-b border-white/10 flex items-center gap-3">
+      <button class="md:hidden w-9 h-9 rounded-lg glass-strong grid place-items-center" onclick="document.getElementById('app').classList.toggle('drawer-open')">
+        <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+
+      <div class="hidden md:flex items-center gap-2 text-[13px] text-white/50">
+        <span>Workspace</span>
+        <svg viewBox="0 0 24 24" class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>
+        <span class="text-white font-medium" id="crumb">Dashboard</span>
+      </div>
+
+      <div class="ml-auto flex items-center gap-2">
+        <div class="hidden md:block relative">
+          <svg viewBox="0 0 24 24" class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/40" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="globalSearch" oninput="globalFilter(this.value)" placeholder="Search tasks…" class="h-9 pl-9 pr-3 w-[220px] rounded-lg glass border border-white/10 text-[13px] focus:outline-none focus:border-purple-500/60 transition placeholder:text-white/40"/>
+        </div>
+
+        <button class="relative h-9 w-9 rounded-lg glass border border-white/10 grid place-items-center text-white/70 hover:text-white hover:border-white/20 transition tip" data-tip="Notifications" onclick="openNotif()">
+          <svg viewBox="0 0 24 24" class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>
+          <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-gradient-to-br from-pink-400 to-rose-500 pulse-glow"></span>
+        </button>
+
+        <div class="avstack hidden sm:flex">
+          <div class="av w-9 h-9 rounded-full grid place-items-center text-white text-[11px] font-bold" style="background:linear-gradient(135deg,#6366F1,#A855F7)">MK</div>
+          <div class="av w-9 h-9 rounded-full grid place-items-center text-white text-[11px] font-bold" style="background:linear-gradient(135deg,#A855F7,#EC4899)">JT</div>
+          <div class="av w-9 h-9 rounded-full grid place-items-center text-white text-[11px] font-bold" style="background:linear-gradient(135deg,#22D3EE,#6366F1)">AR</div>
+        </div>
+
+        <button onclick="openTaskModal()" class="ripple btn-gradient h-9 px-4 rounded-lg text-[12.5px] font-semibold text-white flex items-center gap-1.5">
+          <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          New task
+        </button>
+      </div>
+    </header>
+
+    <!-- ═══════ DASHBOARD ═══════ -->
+    <section data-view="dashboard" class="active flex-1 overflow-y-auto scroll-thin">
+      <div class="max-w-[1440px] mx-auto px-4 md:px-7 py-7">
+
+        <!-- Hero -->
+        <div class="flex items-end justify-between flex-wrap gap-4 mb-7 fade-up">
+          <div>
+            <div class="text-[11px] text-white/50 uppercase tracking-[0.18em] mb-2">Tuesday · 19 May 2026</div>
+            <h1 class="text-[34px] md:text-[40px] leading-[1.05] font-bold tracking-tight">
+              Welcome back, <span class="text-gradient">Maya</span>.
+            </h1>
+            <div class="text-white/60 mt-1.5 text-[14px]">You have <span class="text-white font-semibold num" id="heroOpen">—</span> open tasks · <span class="text-white font-semibold num" id="heroToday">—</span> due today.</div>
+          </div>
+          <div class="seg">
+            <button class="on">Overview</button>
+            <button>This week</button>
+            <button>This month</button>
+          </div>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5" id="kpiGrid"></div>
+
+        <!-- Row: progress ring + velocity -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-5">
+          <!-- Progress ring -->
+          <div class="glass rounded-2xl p-6 ring-gradient relative overflow-hidden">
+            <div class="absolute -top-12 -right-12 w-44 h-44 rounded-full bg-purple-500/20 blur-3xl"></div>
+            <div class="text-[11px] uppercase tracking-[0.14em] text-white/50">Quarter goal</div>
+            <div class="text-[18px] font-semibold mt-0.5">Q2 delivery</div>
+            <div class="flex items-center gap-6 mt-5">
+              <div class="relative w-[160px] h-[160px]">
+                <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90">
+                  <defs>
+                    <linearGradient id="ringG" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#6366F1"/>
+                      <stop offset="50%" stop-color="#A855F7"/>
+                      <stop offset="100%" stop-color="#22D3EE"/>
+                    </linearGradient>
+                  </defs>
+                  <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="10"/>
+                  <circle id="ringFG" cx="60" cy="60" r="50" fill="none" stroke="url(#ringG)" stroke-width="10" stroke-linecap="round"
+                          stroke-dasharray="314" stroke-dashoffset="314"/>
+                </svg>
+                <div class="absolute inset-0 grid place-items-center text-center">
+                  <div>
+                    <div class="text-[34px] font-bold num leading-none"><span id="ringPct">0</span>%</div>
+                    <div class="text-[10.5px] text-white/50 uppercase tracking-wider mt-1">complete</div>
+                  </div>
+                </div>
+              </div>
+              <div class="flex-1 space-y-3 text-[12.5px]">
+                <div>
+                  <div class="flex justify-between mb-1"><span class="text-white/60">Delivered</span><span class="font-mono num">47</span></div>
+                  <div class="h-1 rounded-full bg-white/5 overflow-hidden"><div class="bar-fill h-full rounded-full" style="width:72%"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between mb-1"><span class="text-white/60">In review</span><span class="font-mono num">11</span></div>
+                  <div class="h-1 rounded-full bg-white/5 overflow-hidden"><div class="h-full rounded-full bg-purple-400/70" style="width:38%"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between mb-1"><span class="text-white/60">At risk</span><span class="font-mono num text-rose-400">3</span></div>
+                  <div class="h-1 rounded-full bg-white/5 overflow-hidden"><div class="h-full rounded-full bg-rose-400/70" style="width:10%"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Velocity chart -->
+          <div class="glass rounded-2xl p-6 lg:col-span-2 relative overflow-hidden">
+            <div class="absolute -top-16 -left-16 w-56 h-56 rounded-full bg-indigo-500/15 blur-3xl"></div>
+            <div class="flex items-start justify-between mb-5 relative">
+              <div>
+                <div class="text-[11px] uppercase tracking-[0.14em] text-white/50">Velocity</div>
+                <div class="text-[18px] font-semibold mt-0.5">Completed tasks · last 14 days</div>
+              </div>
+              <div class="seg">
+                <button class="on">14d</button><button>30d</button><button>QTR</button>
+              </div>
+            </div>
+            <div class="flex items-end gap-2 h-[180px] relative" id="velocityChart"></div>
+            <div class="mt-3 flex items-center justify-between text-[10.5px] text-white/40 font-mono">
+              <span>06 May</span><span>13 May</span><span>19 May</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row: recent projects -->
+        <div class="mb-5">
+          <div class="flex items-baseline justify-between mb-3">
+            <h2 class="text-[16px] font-semibold tracking-tight">Recent projects</h2>
+            <button onclick="show('projects')" class="text-[12.5px] text-white/50 hover:text-white transition">View all →</button>
+          </div>
+          <div id="projGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- Row: deadlines + activity -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-10">
+          <div class="glass rounded-2xl p-6 lg:col-span-2">
+            <div class="flex items-baseline justify-between mb-4">
+              <div>
+                <div class="text-[11px] uppercase tracking-[0.14em] text-white/50">Upcoming</div>
+                <h2 class="text-[16px] font-semibold tracking-tight mt-0.5">Deadlines this week</h2>
+              </div>
+              <button onclick="show('tasks')" class="text-[12.5px] text-white/50 hover:text-white">All tasks →</button>
+            </div>
+            <div id="deadlines" class="space-y-2"></div>
+          </div>
+
+          <div class="glass rounded-2xl p-6">
+            <div class="text-[11px] uppercase tracking-[0.14em] text-white/50">Pulse</div>
+            <h2 class="text-[16px] font-semibold tracking-tight mt-0.5 mb-4">Activity</h2>
+            <ol id="activity" class="space-y-3.5 text-[12.5px]"></ol>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ═══════ PROJECTS ═══════ -->
+    <section data-view="projects" class="flex-1 overflow-hidden flex flex-col">
+      <div class="px-4 md:px-7 py-5 border-b border-white/10 flex items-center gap-3 flex-wrap">
+        <div>
+          <div class="text-[11px] uppercase tracking-[0.14em] text-white/50">Project</div>
+          <div class="text-[18px] font-semibold tracking-tight mt-0.5 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full" style="background:#A855F7;box-shadow:0 0 8px #A855F7"></span>
+            <span id="curProjName">Atlas Web Relaunch</span>
+          </div>
+        </div>
+        <div class="seg ml-auto">
+          <button class="on" onclick="setProjView('board', event)">Board</button>
+          <button onclick="setProjView('list', event)">List</button>
+          <button onclick="setProjView('cal', event)">Calendar</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="projSelect" onchange="switchProject(this.value)" class="h-9 px-3 rounded-lg glass border border-white/10 text-[12.5px]"></select>
+          <button onclick="openProjectModal()" class="btn-ghost ripple h-9 px-3 rounded-lg text-[12.5px] flex items-center gap-1.5">
+            <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+            Project
+          </button>
+        </div>
+      </div>
+
+      <!-- Board view -->
+      <div data-pview="board" class="active flex-1 overflow-x-auto scroll-thin">
+        <div id="boardCols" class="inline-flex gap-4 p-5 min-h-full"></div>
+      </div>
+      <!-- List view -->
+      <div data-pview="list" class="flex-1 overflow-y-auto scroll-thin px-4 md:px-7 py-5">
+        <div id="projListView" class="glass rounded-2xl overflow-hidden"></div>
+      </div>
+      <!-- Cal view -->
+      <div data-pview="cal" class="flex-1 overflow-y-auto scroll-thin px-4 md:px-7 py-5">
+        <div id="projCalView" class="glass rounded-2xl overflow-hidden"></div>
+      </div>
+    </section>
+
+    <!-- ═══════ TASKS ═══════ -->
+    <section data-view="tasks" class="flex-1 overflow-y-auto scroll-thin">
+      <div class="max-w-[1440px] mx-auto px-4 md:px-7 py-7">
+        <div class="flex items-end justify-between flex-wrap gap-3 mb-6">
+          <div>
+            <div class="text-[11px] uppercase tracking-[0.14em] text-white/50">All work</div>
+            <h1 class="text-[28px] font-bold tracking-tight">Tasks <span class="text-white/40 font-mono num text-[18px]" id="taskCountLabel">·</span></h1>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <div class="relative">
+              <svg viewBox="0 0 24 24" class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/40" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input id="taskSearch" placeholder="Filter…" class="inp pl-9 w-[200px]"/>
+            </div>
+            <select id="filterStatus" class="inp w-[140px]">
+              <option value="">All status</option>
+              <option value="todo">To do</option>
+              <option value="progress">In progress</option>
+              <option value="review">In review</option>
+              <option value="done">Done</option>
+            </select>
+            <select id="filterPrio" class="inp w-[130px]">
+              <option value="">Any priority</option>
+              <option value="urgent">Urgent</option>
+              <option value="high">High</option>
+              <option value="med">Medium</option>
+              <option value="low">Low</option>
+            </select>
+            <select id="filterAssignee" class="inp w-[140px]"></select>
+            <select id="filterSort" class="inp w-[140px]">
+              <option value="due">Sort: Due ↑</option>
+              <option value="prio">Sort: Priority</option>
+              <option value="title">Sort: Title</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Inline add -->
+        <form id="quickAdd" onsubmit="quickAdd(event)" class="glass rounded-xl p-2 flex items-center gap-2 mb-3">
+          <span class="brand-gradient w-7 h-7 rounded-lg grid place-items-center text-white shrink-0">
+            <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg>
+          </span>
+          <input name="q" placeholder="Quick add a task — press Enter to create…" class="flex-1 bg-transparent text-[13.5px] focus:outline-none placeholder:text-white/40"/>
+          <button class="text-[11.5px] text-white/40 font-mono">↵</button>
+        </form>
+
+        <div class="glass rounded-2xl overflow-hidden">
+          <div class="hidden md:grid grid-cols-[36px_1fr_140px_160px_120px_110px_110px] text-[10.5px] uppercase tracking-[0.14em] text-white/40 px-4 py-3 border-b border-white/10 bg-white/[0.02]">
+            <div></div><div>Task</div><div>Assignee</div><div>Project</div><div>Priority</div><div>Due</div><div>Status</div>
+          </div>
+          <div id="taskRows" class="divide-y divide-white/5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════ CALENDAR ═══════ -->
+    <section data-view="calendar" class="flex-1 overflow-y-auto scroll-thin">
+      <div class="max-w-[1440px] mx-auto px-4 md:px-7 py-7">
+        <div class="flex items-end justify-between flex-wrap gap-3 mb-6">
+          <div>
+            <div class="text-[11px] uppercase tracking-[0.14em] text-white/50">Calendar</div>
+            <h1 class="text-[28px] font-bold tracking-tight" id="calTitle">May 2026</h1>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="calMove(-1)" class="btn-ghost ripple h-9 w-9 rounded-lg grid place-items-center"><svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 6-6 6 6 6"/></svg></button>
+            <button onclick="calToday()" class="btn-ghost ripple h-9 px-3 rounded-lg text-[12.5px]">Today</button>
+            <button onclick="calMove(1)" class="btn-ghost ripple h-9 w-9 rounded-lg grid place-items-center"><svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button>
+          </div>
+        </div>
+        <div class="glass rounded-2xl overflow-hidden">
+          <div class="grid grid-cols-7 text-[10.5px] uppercase tracking-[0.14em] text-white/40 border-b border-white/10">
+            <div class="px-3 py-2.5">Mon</div><div class="px-3 py-2.5">Tue</div><div class="px-3 py-2.5">Wed</div><div class="px-3 py-2.5">Thu</div><div class="px-3 py-2.5">Fri</div><div class="px-3 py-2.5">Sat</div><div class="px-3 py-2.5">Sun</div>
+          </div>
+          <div id="calGrid" class="grid grid-cols-7"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════ TEAM ═══════ -->
+    <section data-view="team" class="flex-1 overflow-y-auto scroll-thin">
+      <div class="max-w-[1440px] mx-auto px-4 md:px-7 py-7">
+        <div class="flex items-end justify-between flex-wrap gap-3 mb-6">
+          <div>
+            <div class="text-[11px] uppercase tracking-[0.14em] text-white/50">People</div>
+            <h1 class="text-[28px] font-bold tracking-tight">Team <span class="text-gradient">— eight humans, one direction</span></h1>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5 text-[12px] text-white/60"><span class="dot text-emerald-400"></span> Online now <span class="font-mono num" id="onlineCount">—</span></div>
+          </div>
+        </div>
+        <div id="teamGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ═══════ REPORTS ═══════ -->
+    <section data-view="reports" class="flex-1 overflow-y-auto scroll-thin">
+      <div class="max-w-[1440px] mx-auto px-4 md:px-7 py-7">
+        <div class="flex items-end justify-between mb-6">
+          <div>
+            <div class="text-[11px] uppercase tracking-[0.14em] text-white/50">Analytics</div>
+            <h1 class="text-[28px] font-bold tracking-tight">Reports</h1>
+          </div>
+        </div>
+        <div id="reportsGrid" class="grid grid-cols-1 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ═══════ ADMIN ═══════ -->
+    <section data-view="admin" data-admin-only class="flex-1 overflow-y-auto scroll-thin">
+      <div class="max-w-[1440px] mx-auto px-4 md:px-7 py-7">
+        <div class="flex items-end justify-between flex-wrap gap-3 mb-6">
+          <div>
+            <div class="text-[11px] uppercase tracking-[0.14em] text-white/50 flex items-center gap-2">
+              <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 4 5v6c0 5 3.5 9 8 11 4.5-2 8-6 8-11V5z"/></svg>
+              Administration
+            </div>
+            <h1 class="text-[28px] font-bold tracking-tight">Workspace control</h1>
+            <div class="text-[13px] text-white/50 mt-1">Manage members, roles, and access for <span class="text-white font-medium">Acme Workspace</span>.</div>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="openInviteModal()" class="btn-gradient ripple h-9 px-4 rounded-lg text-[12.5px] font-semibold text-white flex items-center gap-1.5">
+              <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
+              Invite member
+            </button>
+          </div>
+        </div>
+
+        <!-- admin KPI -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5" id="adminKpi"></div>
+
+        <!-- Members table -->
+        <div class="glass rounded-2xl overflow-hidden mb-5">
+          <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
+            <div>
+              <div class="text-[11px] uppercase tracking-[0.14em] text-white/50">People</div>
+              <h2 class="text-[16px] font-semibold tracking-tight">Members & permissions</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="relative">
+                <svg viewBox="0 0 24 24" class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/40" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input id="adminSearch" placeholder="Search members…" class="inp pl-9 w-[200px]" oninput="renderAdminMembers()"/>
+              </div>
+              <select id="adminRoleFilter" class="inp w-[130px]" onchange="renderAdminMembers()">
+                <option value="">All roles</option>
+                <option value="admin">Admin</option>
+                <option value="member">Member</option>
+                <option value="viewer">Viewer</option>
+              </select>
+            </div>
+          </div>
+          <div class="hidden md:grid grid-cols-[1fr_140px_120px_120px_60px] text-[10.5px] uppercase tracking-[0.14em] text-white/40 px-5 py-3 border-b border-white/10 bg-white/[0.02]">
+            <div>Member</div><div>Role</div><div>Status</div><div>Last seen</div><div></div>
+          </div>
+          <div id="adminMembers" class="divide-y divide-white/5"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-10">
+          <!-- Audit log -->
+          <div class="glass rounded-2xl p-6 lg:col-span-2">
+            <div class="flex items-baseline justify-between mb-4">
+              <div>
+                <div class="text-[11px] uppercase tracking-[0.14em] text-white/50">Audit log</div>
+                <h2 class="text-[16px] font-semibold tracking-tight">Recent activity</h2>
+              </div>
+              <button class="text-[12px] text-white/50 hover:text-white">Export CSV</button>
+            </div>
+            <ol id="auditLog" class="space-y-2.5 text-[12.5px]"></ol>
+          </div>
+
+          <!-- Permissions matrix -->
+          <div class="glass rounded-2xl p-6">
+            <div class="text-[11px] uppercase tracking-[0.14em] text-white/50">Permissions</div>
+            <h2 class="text-[16px] font-semibold tracking-tight mb-4">By role</h2>
+            <div class="space-y-2.5 text-[12.5px]" id="permMatrix"></div>
+          </div>
+
+          <!-- Workspace danger -->
+          <div class="glass rounded-2xl p-6 lg:col-span-3 border border-rose-500/20">
+            <div class="text-[11px] uppercase tracking-[0.14em] text-rose-300">Danger zone</div>
+            <h2 class="text-[16px] font-semibold tracking-tight mb-3">Irreversible actions</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div class="p-4 rounded-xl border border-white/10">
+                <div class="font-semibold text-[13px] mb-1">Transfer ownership</div>
+                <div class="text-[12px] text-white/50 mb-3">Hand off this workspace to another admin.</div>
+                <button class="btn-ghost ripple px-3 h-8 rounded-lg text-[12px]">Transfer…</button>
+              </div>
+              <div class="p-4 rounded-xl border border-white/10">
+                <div class="font-semibold text-[13px] mb-1">Reset all sessions</div>
+                <div class="text-[12px] text-white/50 mb-3">Sign every member out of all devices.</div>
+                <button class="btn-ghost ripple px-3 h-8 rounded-lg text-[12px]">Reset…</button>
+              </div>
+              <div class="p-4 rounded-xl border border-rose-500/30">
+                <div class="font-semibold text-[13px] mb-1 text-rose-300">Delete workspace</div>
+                <div class="text-[12px] text-white/50 mb-3">Permanently remove all data.</div>
+                <button class="px-3 h-8 rounded-lg text-[12px] bg-rose-500/20 border border-rose-500/40 text-rose-200 hover:bg-rose-500/30 ripple">Delete…</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════ SETTINGS ═══════ -->
+    <section data-view="settings" class="flex-1 overflow-y-auto scroll-thin">
+      <div class="max-w-[860px] mx-auto px-4 md:px-7 py-7">
+        <div class="mb-6">
+          <div class="text-[11px] uppercase tracking-[0.14em] text-white/50">Preferences</div>
+          <h1 class="text-[28px] font-bold tracking-tight">Settings</h1>
+        </div>
+        <div class="space-y-4">
+          <div class="glass rounded-2xl p-5">
+            <h3 class="font-semibold mb-1">Workspace</h3>
+            <p class="text-[12.5px] text-white/50 mb-4">General details about the workspace.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <label class="block"><span class="text-[10.5px] uppercase tracking-[0.12em] text-white/40">Name</span><input class="inp mt-1" value="Acme Workspace"/></label>
+              <label class="block"><span class="text-[10.5px] uppercase tracking-[0.12em] text-white/40">Timezone</span><input class="inp mt-1" value="Asia/Bangkok (UTC+7)"/></label>
+            </div>
+          </div>
+          <div class="glass rounded-2xl p-5">
+            <h3 class="font-semibold mb-1">Appearance</h3>
+            <p class="text-[12.5px] text-white/50 mb-4">Choose how Nebula looks to you.</p>
+            <div class="flex gap-2">
+              <button onclick="setTheme('dark')" class="btn-ghost ripple px-4 py-2 rounded-lg text-[12.5px]">Dark</button>
+              <button onclick="setTheme('light')" class="btn-ghost ripple px-4 py-2 rounded-lg text-[12.5px]">Light</button>
+              <button onclick="setTheme('system')" class="btn-ghost ripple px-4 py-2 rounded-lg text-[12.5px]">System</button>
+            </div>
+          </div>
+          <div class="glass rounded-2xl p-5">
+            <h3 class="font-semibold mb-1">Notifications</h3>
+            <p class="text-[12.5px] text-white/50 mb-4">Tell us when to ping you.</p>
+            <div class="space-y-2.5">
+              <label class="flex items-center gap-3 text-[13px]"><input type="checkbox" checked class="accent-purple-500 w-4 h-4"/> Task assigned to me</label>
+              <label class="flex items-center gap-3 text-[13px]"><input type="checkbox" checked class="accent-purple-500 w-4 h-4"/> Mentions in comments</label>
+              <label class="flex items-center gap-3 text-[13px]"><input type="checkbox" class="accent-purple-500 w-4 h-4"/> Daily digest at 09:00</label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ═══════════════ FAB ═══════════════ -->
+  <button onclick="openTaskModal()" class="fab brand-gradient pulse-glow ripple hover:scale-110 transition-transform">
+    <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+  </button>
+</div>
+
+<!-- ════════════ INVITE MEMBER MODAL ════════════ -->
+<div id="inviteModal" class="fixed inset-0 z-40 hidden items-center justify-center backdrop p-4">
+  <div class="glass-strong rounded-2xl w-full max-w-[480px] overflow-hidden fade-up ring-gradient">
+    <div class="px-6 pt-5 pb-4 border-b border-white/10 flex items-center justify-between">
+      <div>
+        <div class="text-[10.5px] uppercase tracking-[0.14em] text-white/50">Admin</div>
+        <div class="text-[18px] font-semibold">Invite a member</div>
+      </div>
+      <button onclick="closeInviteModal()" class="w-8 h-8 rounded-lg hover:bg-white/10 grid place-items-center text-white/60"><svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+    </div>
+    <form onsubmit="submitInvite(event)" class="px-6 py-5 space-y-4">
+      <label class="block"><span class="text-[10.5px] uppercase tracking-[0.12em] text-white/40">Full name</span><input name="name" required placeholder="e.g. Alex Chen" class="inp mt-1"/></label>
+      <label class="block"><span class="text-[10.5px] uppercase tracking-[0.12em] text-white/40">Email</span><input name="email" type="email" required placeholder="alex@company.com" class="inp mt-1"/></label>
+      <label class="block"><span class="text-[10.5px] uppercase tracking-[0.12em] text-white/40">Role</span>
+        <select name="role" class="inp mt-1">
+          <option value="member">Member — full access to assigned projects</option>
+          <option value="admin">Admin — manage workspace and members</option>
+          <option value="viewer">Viewer — read-only access</option>
+        </select>
+      </label>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeInviteModal()" class="btn-ghost ripple px-4 h-9 rounded-lg text-[12.5px]">Cancel</button>
+        <button type="submit" class="btn-gradient ripple px-5 h-9 rounded-lg text-[12.5px] font-semibold text-white">Send invite</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ════════════ NEW TASK MODAL ════════════ -->
+<div id="taskModal" class="fixed inset-0 z-40 hidden items-center justify-center backdrop p-4">
+  <div class="glass-strong rounded-2xl w-full max-w-[600px] overflow-hidden fade-up ring-gradient relative">
+    <div class="absolute -top-16 -right-16 w-40 h-40 rounded-full bg-purple-500/30 blur-3xl pointer-events-none"></div>
+    <div class="px-6 pt-5 pb-4 border-b border-white/10 flex items-center justify-between relative">
+      <div>
+        <div class="text-[10.5px] uppercase tracking-[0.14em] text-white/50">New task</div>
+        <div class="text-[18px] font-semibold tracking-tight">Capture something to do</div>
+      </div>
+      <button onclick="closeTaskModal()" class="w-8 h-8 rounded-lg hover:bg-white/10 grid place-items-center text-white/60"><svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+    </div>
+    <form id="taskForm" class="px-6 py-5 space-y-4 relative">
+      <input name="title" required placeholder="Task title — verb first" class="w-full text-[20px] font-semibold bg-transparent placeholder:text-white/30 focus:outline-none"/>
+      <textarea name="notes" rows="3" placeholder="Notes, context, links…" class="w-full text-[13.5px] bg-transparent placeholder:text-white/30 focus:outline-none resize-none"></textarea>
+      <div class="grid grid-cols-2 gap-3 text-[13px]">
+        <label class="block"><span class="text-[10.5px] uppercase tracking-[0.12em] text-white/40">Project</span><select name="proj" class="inp mt-1"></select></label>
+        <label class="block"><span class="text-[10.5px] uppercase tracking-[0.12em] text-white/40">Assignee</span><select name="assignee" class="inp mt-1"></select></label>
+        <label class="block"><span class="text-[10.5px] uppercase tracking-[0.12em] text-white/40">Status</span><select name="status" class="inp mt-1">
+          <option value="todo">To do</option><option value="progress" selected>In progress</option><option value="review">In review</option><option value="done">Done</option>
+        </select></label>
+        <label class="block"><span class="text-[10.5px] uppercase tracking-[0.12em] text-white/40">Priority</span><select name="prio" class="inp mt-1">
+          <option value="low">Low</option><option value="med" selected>Medium</option><option value="high">High</option><option value="urgent">Urgent</option>
+        </select></label>
+        <label class="block col-span-2"><span class="text-[10.5px] uppercase tracking-[0.12em] text-white/40">Due date</span><input name="due" type="date" class="inp mt-1"/></label>
+      </div>
+    </form>
+    <div class="px-6 py-4 border-t border-white/10 flex items-center justify-between relative">
+      <div class="text-[11px] text-white/40 font-mono">⌘+Enter to create</div>
+      <div class="flex gap-2">
+        <button onclick="closeTaskModal()" class="btn-ghost ripple px-4 h-9 rounded-lg text-[12.5px]">Cancel</button>
+        <button onclick="submitTask()" class="btn-gradient ripple px-5 h-9 rounded-lg text-[12.5px] font-semibold text-white">Create</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ TASK DETAIL DRAWER ════════════ -->
+<div id="taskDetail" class="fixed inset-0 z-40 hidden items-stretch justify-end backdrop">
+  <div class="glass-strong h-full w-full max-w-[540px] overflow-y-auto scroll-thin fade-up shadow-2xl border-l border-white/10">
+    <div id="taskDetailBody"></div>
+  </div>
+</div>
+
+<!-- ════════════ PROJECT MODAL ════════════ -->
+<div id="projModal" class="fixed inset-0 z-40 hidden items-center justify-center backdrop p-4">
+  <div class="glass-strong rounded-2xl w-full max-w-[480px] overflow-hidden fade-up ring-gradient">
+    <div class="px-6 pt-5 pb-4 border-b border-white/10 flex items-center justify-between">
+      <div>
+        <div class="text-[10.5px] uppercase tracking-[0.14em] text-white/50">New</div>
+        <div class="text-[18px] font-semibold">Create a project</div>
+      </div>
+      <button onclick="closeProjectModal()" class="w-8 h-8 rounded-lg hover:bg-white/10 grid place-items-center text-white/60"><svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+    </div>
+    <form id="projForm" class="px-6 py-5 space-y-4" onsubmit="submitProject(event)">
+      <label class="block"><span class="text-[10.5px] uppercase tracking-[0.12em] text-white/40">Name</span><input name="name" required placeholder="e.g. Mobile redesign" class="inp mt-1 text-[15px] font-medium"/></label>
+      <label class="block"><span class="text-[10.5px] uppercase tracking-[0.12em] text-white/40">Description</span><textarea name="desc" rows="2" class="inp mt-1 resize-none" placeholder="What is this project about?"></textarea></label>
+      <div>
+        <span class="text-[10.5px] uppercase tracking-[0.12em] text-white/40">Accent</span>
+        <div class="flex gap-2 mt-2" id="projColors"></div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeProjectModal()" class="btn-ghost ripple px-4 h-9 rounded-lg text-[12.5px]">Cancel</button>
+        <button type="submit" class="btn-gradient ripple px-5 h-9 rounded-lg text-[12.5px] font-semibold text-white">Create project</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ════════════ COMMAND PALETTE ════════════ -->
+<div id="cmd" class="fixed inset-0 z-50 hidden items-start justify-center pt-[14vh] backdrop p-4">
+  <div class="glass-strong w-full max-w-[600px] rounded-2xl overflow-hidden fade-up ring-gradient">
+    <div class="px-4 py-3 border-b border-white/10 flex items-center gap-2.5">
+      <svg viewBox="0 0 24 24" class="w-4 h-4 text-white/40" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="cmdInput" placeholder="Type a command or search…" class="flex-1 bg-transparent text-[14px] focus:outline-none placeholder:text-white/40"/>
+      <span class="text-[10px] text-white/40 font-mono">esc</span>
+    </div>
+    <div id="cmdList" class="max-h-[380px] overflow-y-auto scroll-thin p-1.5"></div>
+  </div>
+</div>
+
+<!-- ════════════ NOTIF POPOVER ════════════ -->
+<div id="notif" class="fixed right-4 top-16 z-40 w-[360px] glass-strong rounded-2xl overflow-hidden hidden fade-up ring-gradient">
+  <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between">
+    <div class="font-semibold text-[14px]">Notifications</div>
+    <button class="text-[11.5px] text-white/50 hover:text-white">Mark all read</button>
+  </div>
+  <div id="notifList" class="max-h-[420px] overflow-y-auto scroll-thin divide-y divide-white/5"></div>
+</div>
+
+<!-- ════════════ TOAST ════════════ -->
+<div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 hidden glass-strong px-4 py-3 rounded-xl text-[13px] fade-up ring-gradient flex items-center gap-2">
+  <span class="dot text-emerald-400"></span><span id="toastMsg"></span>
+</div>
+
+<script>
+/* ═══════════════════════ STATE / MOCK DATA ═══════════════════════ */
+const PROJECTS = [
+  { id:'web',  name:'Atlas Web Relaunch',     color:'#A855F7', emoji:'🪐', lead:'MK', team:['MK','JT','AR','DP','SK'], due:'Jun 14', desc:'Marketing site v3 with new pricing flow and accessibility audit.' },
+  { id:'mob',  name:'iOS 4.2 — Onboarding',   color:'#22D3EE', emoji:'📱', lead:'JT', team:['JT','AR','SK'],          due:'Jun 28', desc:'Rebuild the first-run flow to cut drop-off in steps 2 and 3.' },
+  { id:'brand',name:'Brand System v3',        color:'#EC4899', emoji:'✨', lead:'DP', team:['DP','MK','RV'],          due:'May 24', desc:'Comprehensive design tokens, illustration set, and motion guidelines.' },
+  { id:'data', name:'Analytics Migration',    color:'#FBBF24', emoji:'📊', lead:'AR', team:['AR','SK','LH'],          due:'Jul 09', desc:'Move events pipeline to Snowflake; retire legacy warehouse.' },
+  { id:'ops',  name:'Q3 Hiring & GTM',        color:'#34D399', emoji:'🚀', lead:'LH', team:['LH','MK','EC'],          due:'Jun 30', desc:'JDs, hiring loops, GTM motion for product-led growth.' }
+];
+
+const PEOPLE = [
+  { id:'MK', name:'Maya Karim',     role:'Design Lead',     color:'linear-gradient(135deg,#6366F1,#A855F7)', online:true,  focus:84 },
+  { id:'JT', name:'June Tanaka',    role:'iOS Engineer',    color:'linear-gradient(135deg,#A855F7,#EC4899)', online:true,  focus:71 },
+  { id:'AR', name:'Adit Rao',       role:'Data Engineer',   color:'linear-gradient(135deg,#22D3EE,#6366F1)', online:true,  focus:62 },
+  { id:'DP', name:'Diego Paredes',  role:'Brand Designer',  color:'linear-gradient(135deg,#EC4899,#FB7185)', online:false, focus:90 },
+  { id:'SK', name:'Sana Khoury',    role:'PM, Mobile',      color:'linear-gradient(135deg,#FBBF24,#EC4899)', online:false, focus:55 },
+  { id:'RV', name:'Rumi Vega',      role:'Illustrator',     color:'linear-gradient(135deg,#34D399,#22D3EE)', online:true,  focus:78 },
+  { id:'LH', name:'Leo Huang',      role:'Operations',      color:'linear-gradient(135deg,#A855F7,#22D3EE)', online:false, focus:67 },
+  { id:'EC', name:'Esme Cole',      role:'UX Researcher',   color:'linear-gradient(135deg,#6366F1,#22D3EE)', online:true,  focus:88 }
+];
+
+const STATUSES = [
+  { id:'todo',     label:'To do',       color:'#A5B4FC' },
+  { id:'progress', label:'In progress', color:'#FBBF24' },
+  { id:'review',   label:'In review',   color:'#C084FC' },
+  { id:'done',     label:'Done',        color:'#34D399' }
+];
+
+const PRIOS = {
+  urgent:{label:'Urgent', cls:'prio-urgent', icon:'⚡'},
+  high:  {label:'High',   cls:'prio-high',   icon:'↑'},
+  med:   {label:'Medium', cls:'prio-med',    icon:'→'},
+  low:   {label:'Low',    cls:'prio-low',    icon:'↓'}
+};
+
+let TASKS = [
+  { id:1,  title:'Wire homepage hero variant B',      proj:'web',   status:'progress', prio:'high',   assignee:'MK', due:'2026-05-22', labels:['design','frontend'], notes:'A/B test against the current hero. Pull data from Mixpanel after 7 days.', checklist:[{t:'Define metric',d:true},{t:'Build variant',d:true},{t:'Ship to 50%',d:false},{t:'Analyze',d:false}], comments:[{by:'JT',t:'Should we also test the CTA copy?',w:'2h'},{by:'DP',t:'Hero alignment looks tight ✨',w:'5h'}] },
+  { id:2,  title:'Audit color tokens for contrast',   proj:'brand', status:'review',   prio:'med',    assignee:'DP', due:'2026-05-21', labels:['design'],            checklist:[{t:'Run axe',d:true},{t:'Document failures',d:false}], comments:[] },
+  { id:3,  title:'Migrate cohort job to Snowflake',   proj:'data',  status:'progress', prio:'urgent', assignee:'AR', due:'2026-05-20', labels:['backend','bug'],     notes:'Backfill takes ~6h. Plan a maintenance window.', checklist:[{t:'Schema diff',d:true},{t:'DRY run',d:false}], comments:[{by:'SK',t:'Ping me before the cutover.',w:'1d'}] },
+  { id:4,  title:'Final pass on onboarding screens',  proj:'mob',   status:'progress', prio:'high',   assignee:'JT', due:'2026-05-26', labels:['design','frontend'], checklist:[], comments:[] },
+  { id:5,  title:'Schedule design crit Thursday',     proj:'web',   status:'todo',     prio:'low',    assignee:'MK', due:'2026-05-19', labels:[],                    checklist:[], comments:[] },
+  { id:6,  title:'Write JD: Senior iOS Engineer',     proj:'ops',   status:'todo',     prio:'med',    assignee:'LH', due:'2026-05-23', labels:['content'],           checklist:[], comments:[] },
+  { id:7,  title:'Icon set — 24px refresh',           proj:'brand', status:'done',     prio:'med',    assignee:'RV', due:'2026-05-18', labels:['design'],            checklist:[], comments:[] },
+  { id:8,  title:'Pricing page copy — final',         proj:'web',   status:'review',   prio:'high',   assignee:'MK', due:'2026-05-22', labels:['content'],           checklist:[], comments:[] },
+  { id:9,  title:'Push notification permission flow', proj:'mob',   status:'todo',     prio:'med',    assignee:'SK', due:'2026-05-27', labels:['research'],          checklist:[], comments:[] },
+  { id:10, title:'Dashboard chart performance',       proj:'data',  status:'todo',     prio:'low',    assignee:'AR', due:'2026-06-04', labels:['frontend','bug'],    checklist:[], comments:[] },
+  { id:11, title:'Document handoff: Atlas v2',        proj:'web',   status:'done',     prio:'low',    assignee:'DP', due:'2026-05-15', labels:['content'],           checklist:[], comments:[] },
+  { id:12, title:'Replace stock photography',         proj:'brand', status:'progress', prio:'med',    assignee:'DP', due:'2026-05-24', labels:['design'],            checklist:[], comments:[] },
+  { id:13, title:'Refactor settings module',          proj:'mob',   status:'review',   prio:'med',    assignee:'JT', due:'2026-05-25', labels:['frontend'],          checklist:[], comments:[] },
+  { id:14, title:'Customer interviews — synth',       proj:'ops',   status:'progress', prio:'med',    assignee:'EC', due:'2026-05-28', labels:['research'],          checklist:[], comments:[] },
+  { id:15, title:'Investor deck — Q2 metrics',        proj:'ops',   status:'todo',     prio:'urgent', assignee:'LH', due:'2026-05-21', labels:['content'],           checklist:[], comments:[] },
+  { id:16, title:'Marketing site CMS spec',           proj:'web',   status:'todo',     prio:'low',    assignee:'MK', due:'2026-06-10', labels:['backend'],           checklist:[], comments:[] },
+  { id:17, title:'Sunset legacy analytics events',    proj:'data',  status:'todo',     prio:'med',    assignee:'AR', due:'2026-06-14', labels:['backend'],           checklist:[], comments:[] },
+  { id:18, title:'Accessibility audit — Atlas Web',   proj:'web',   status:'review',   prio:'high',   assignee:'DP', due:'2026-05-23', labels:['design','research'], checklist:[], comments:[] }
+];
+
+const ACTIVITY = [
+  { who:'DP', verb:'moved', what:'Icon set — 24px refresh',  meta:'to Done',          when:'12m' },
+  { who:'AR', verb:'commented on', what:'Migrate cohort job', meta:'"Backfill takes ~6h"', when:'27m' },
+  { who:'JT', verb:'opened', what:'Refactor settings module', meta:'review',           when:'1h' },
+  { who:'MK', verb:'created', what:'Wire hero variant B',     meta:'in Atlas Web',     when:'2h' },
+  { who:'LH', verb:'updated', what:'Investor deck',           meta:'due May 21',       when:'3h' },
+  { who:'RV', verb:'attached', what:'Icon set — 24px',        meta:'icons.zip',        when:'5h' }
+];
+
+const NOTIFS = [
+  { who:'JT', t:'June mentioned you on Wire hero variant B', w:'12m', unread:true },
+  { who:'AR', t:'Adit moved Migrate cohort job to In progress', w:'27m', unread:true },
+  { who:'DP', t:'Diego shipped Icon set — 24px refresh', w:'1h', unread:false },
+  { who:'SK', t:'Sana assigned you to Push notification flow', w:'3h', unread:false }
+];
+
+const TODAY = new Date('2026-05-19');
+let state = { view:'dashboard', curProj:'web', cal: new Date(2026,4,1), cmdIdx:0, sidebarCollapsed:false, auth:null };
+let dragId = null;
+
+/* ═══════════════════════ AUTH ═══════════════════════ */
+const ACCOUNTS = [
+  { email:'admin@acme.studio',  password:'admin123',  id:'MK', role:'admin' },
+  { email:'june@acme.studio',   password:'member123', id:'JT', role:'member' },
+  { email:'diego@acme.studio',  password:'member123', id:'DP', role:'member' }
+];
+
+const PERMS = {
+  admin:  { invite:true,  delete:true,  manageRoles:true,  workspaceSettings:true, viewBilling:true, manageProjects:true, editTasks:true },
+  member: { invite:false, delete:false, manageRoles:false, workspaceSettings:false, viewBilling:false, manageProjects:true, editTasks:true },
+  viewer: { invite:false, delete:false, manageRoles:false, workspaceSettings:false, viewBilling:false, manageProjects:false, editTasks:false }
+};
+
+let MEMBERS = [
+  { id:'MK', email:'admin@acme.studio',   role:'admin',   joined:'2024-09-12', lastSeen:'now' },
+  { id:'JT', email:'june@acme.studio',    role:'member',  joined:'2024-11-04', lastSeen:'12m' },
+  { id:'AR', email:'adit@acme.studio',    role:'member',  joined:'2025-01-22', lastSeen:'1h' },
+  { id:'DP', email:'diego@acme.studio',   role:'admin',   joined:'2024-09-20', lastSeen:'3h' },
+  { id:'SK', email:'sana@acme.studio',    role:'member',  joined:'2025-02-18', lastSeen:'2d' },
+  { id:'RV', email:'rumi@acme.studio',    role:'viewer',  joined:'2025-03-30', lastSeen:'45m' },
+  { id:'LH', email:'leo@acme.studio',     role:'member',  joined:'2025-04-15', lastSeen:'5h' },
+  { id:'EC', email:'esme@acme.studio',    role:'viewer',  joined:'2025-05-01', lastSeen:'1d' }
+];
+
+let AUDIT = [
+  { who:'MK', t:'Updated role of Diego Paredes to Admin',           when:'2h',  kind:'role' },
+  { who:'MK', t:'Invited alex@company.com as Member',              when:'1d',  kind:'invite' },
+  { who:'MK', t:'Removed legacy API key “mobile-prod-v2”',         when:'2d',  kind:'security' },
+  { who:'DP', t:'Enabled SSO via Google Workspace',                 when:'3d',  kind:'security' },
+  { who:'MK', t:'Created project “Atlas Web Relaunch”',             when:'5d',  kind:'project' },
+  { who:'JT', t:'Signed in from new device — iPad · Bangkok',       when:'6d',  kind:'session' }
+];
+
+function doLogin(e){
+  e.preventDefault();
+  const f = e.target;
+  const email = f.email.value.trim().toLowerCase();
+  const pw = f.password.value;
+  const acc = ACCOUNTS.find(a => a.email===email && a.password===pw);
+  if (!acc){
+    const err = document.getElementById('loginError');
+    err.classList.remove('hidden');
+    document.querySelector('.login-card').classList.add('shake');
+    setTimeout(()=>document.querySelector('.login-card').classList.remove('shake'), 600);
+    return;
+  }
+  startSession(acc);
+}
+function quickLogin(kind){
+  const acc = kind==='admin' ? ACCOUNTS[0] : ACCOUNTS[1];
+  document.querySelector('#loginForm [name=email]').value = acc.email;
+  document.querySelector('#loginForm [name=password]').value = acc.password;
+  setTimeout(()=>startSession(acc), 200);
+}
+function startSession(acc){
+  const p = person(acc.id) || { id:acc.id, name:acc.email.split('@')[0], color:'linear-gradient(135deg,#6366F1,#A855F7)' };
+  state.auth = { id:acc.id, email:acc.email, role:acc.role, name:p.name };
+  try { localStorage.setItem('nebula.session', JSON.stringify(state.auth)); } catch(_){}
+  enterApp();
+}
+function doLogout(){
+  state.auth = null;
+  try { localStorage.removeItem('nebula.session'); } catch(_){}
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('loginScreen').classList.remove('hidden');
+  document.getElementById('loginForm').reset();
+  document.getElementById('loginError').classList.add('hidden');
+}
+function enterApp(){
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  applyAuthUI();
+  if (!window._inited){ init(); window._inited = true; }
+  else { show(state.view); }
+  toast(`Signed in as ${state.auth.name}`);
+}
+function applyAuthUI(){
+  const a = state.auth; if (!a) return;
+  const p = person(a.id) || { name:a.email };
+  document.getElementById('meName').textContent = p.name;
+  const rb = document.getElementById('meRoleBadge');
+  rb.textContent = a.role.charAt(0).toUpperCase()+a.role.slice(1);
+  rb.className = 'role-pill ' + (a.role==='admin' ? 'role-admin' : 'role-member');
+  document.querySelectorAll('[data-admin-only]').forEach(el => {
+    el.classList.toggle('admin-only-hidden', a.role !== 'admin');
+  });
+  if (state.view==='admin' && a.role!=='admin') show('dashboard');
+}
+
+/* ═══════════════════════ HELPERS ═══════════════════════ */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const person = id => PEOPLE.find(p=>p.id===id);
+const project = id => PROJECTS.find(p=>p.id===id);
+
+function avatar(id, size=28){
+  const p = person(id); if (!p) return '';
+  const fs = Math.max(10, size*0.42);
+  return `<div class="av rounded-full grid place-items-center text-white font-semibold shrink-0" style="width:${size}px;height:${size}px;background:${p.color};font-size:${fs}px">${id}</div>`;
+}
+function prioPill(p){
+  const x = PRIOS[p];
+  return `<span class="badge ${x.cls}"><span class="text-[10px]">${x.icon}</span>${x.label}</span>`;
+}
+function statusPill(s){
+  const x = STATUSES.find(z=>z.id===s);
+  return `<span class="badge"><span class="dot" style="color:${x.color}"></span>${x.label}</span>`;
+}
+function labelPill(l){ return `<span class="lbl lbl-${l}">${l}</span>`; }
+function fmt(ds){
+  if(!ds) return '—';
+  const d = new Date(ds);
+  const diff = Math.round((d-TODAY)/86400000);
+  if (diff===0) return 'Today';
+  if (diff===1) return 'Tomorrow';
+  if (diff===-1) return 'Yesterday';
+  return d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+}
+function dueColor(ds){
+  if(!ds) return 'text-white/40';
+  const diff = Math.round((new Date(ds)-TODAY)/86400000);
+  if (diff < 0) return 'text-rose-400';
+  if (diff <= 1) return 'text-amber-300';
+  return 'text-white/50';
+}
+function projTasks(id){ return TASKS.filter(t=>t.proj===id); }
+function projProgress(id){
+  const list = projTasks(id);
+  if(!list.length) return 0;
+  return Math.round(list.filter(t=>t.status==='done').length / list.length * 100);
+}
+
+/* count-up */
+function countUp(el, target, dur=900){
+  const start = performance.now();
+  const from = 0;
+  const tick = t => {
+    const k = Math.min(1, (t-start)/dur);
+    const e = 1 - Math.pow(1-k, 3);
+    el.textContent = (target%1===0) ? Math.round(from + (target-from)*e) : (from + (target-from)*e).toFixed(1);
+    if (k<1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+/* ripple */
+document.addEventListener('click', e => {
+  const t = e.target.closest('.ripple');
+  if (!t) return;
+  const rect = t.getBoundingClientRect();
+  const ink = document.createElement('span');
+  ink.className = 'ripple-ink';
+  const size = Math.max(rect.width, rect.height);
+  ink.style.width = ink.style.height = size+'px';
+  ink.style.left = (e.clientX - rect.left - size/2) + 'px';
+  ink.style.top  = (e.clientY - rect.top - size/2) + 'px';
+  t.appendChild(ink);
+  setTimeout(()=>ink.remove(), 700);
+});
+
+/* toast */
+function toast(msg){
+  $('#toastMsg').textContent = msg;
+  $('#toast').classList.remove('hidden');
+  clearTimeout(window._toastT);
+  window._toastT = setTimeout(()=>$('#toast').classList.add('hidden'), 2400);
+}
+
+/* confetti */
+function confetti(x, y){
+  const colors = ['#6366F1','#A855F7','#22D3EE','#EC4899','#FBBF24','#34D399'];
+  for (let i=0;i<70;i++){
+    const p = document.createElement('span');
+    p.className = 'confetti-piece';
+    p.style.left = x+'px'; p.style.top = y+'px';
+    p.style.background = colors[i % colors.length];
+    const ang = Math.random()*Math.PI*2;
+    const v = 6 + Math.random()*9;
+    const dx = Math.cos(ang)*v*22, dy = Math.sin(ang)*v*22 - 240;
+    p.animate(
+      [{ transform:'translate(0,0) rotate(0)', opacity:1 },
+       { transform:`translate(${dx}px, ${dy + 600}px) rotate(${Math.random()*720}deg)`, opacity:0 }],
+      { duration: 1400+Math.random()*600, easing:'cubic-bezier(.2,.7,.2,1)' }
+    );
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(), 2000);
+  }
+}
+
+/* ═══════════════════════ NAV ═══════════════════════ */
+function show(v){
+  if (v==='admin' && state.auth?.role!=='admin'){ toast('Admin access required'); return; }
+  state.view = v;
+  $$('[data-view]').forEach(s=>s.classList.toggle('active', s.dataset.view===v));
+  $$('[data-nav]').forEach(n=>n.classList.toggle('active', n.dataset.nav===v));
+  $('#crumb').textContent = v[0].toUpperCase()+v.slice(1);
+  if (window.innerWidth < 900) document.getElementById('app').classList.remove('drawer-open');
+  if (v==='reports') renderReports();
+  if (v==='calendar') renderCalendar();
+  if (v==='admin') renderAdmin();
+}
+$$('[data-nav]').forEach(n => n.addEventListener('click', ()=>show(n.dataset.nav)));
+
+function toggleSidebar(){
+  state.sidebarCollapsed = !state.sidebarCollapsed;
+  document.getElementById('app').classList.toggle('collapsed', state.sidebarCollapsed);
+}
+
+/* theme */
+function toggleTheme(){
+  const isLight = document.documentElement.classList.toggle('light');
+  document.documentElement.classList.toggle('dark', !isLight);
+  $('#iconMoon').classList.toggle('hidden', isLight);
+  $('#iconSun').classList.toggle('hidden', !isLight);
+}
+function setTheme(mode){
+  if (mode==='light'){ document.documentElement.classList.add('light'); document.documentElement.classList.remove('dark'); $('#iconMoon').classList.add('hidden'); $('#iconSun').classList.remove('hidden'); }
+  else if (mode==='dark'){ document.documentElement.classList.remove('light'); document.documentElement.classList.add('dark'); $('#iconMoon').classList.remove('hidden'); $('#iconSun').classList.add('hidden'); }
+  else { /* system */ const dark = matchMedia('(prefers-color-scheme: dark)').matches; setTheme(dark?'dark':'light'); }
+}
+
+/* ═══════════════════════ DASHBOARD ═══════════════════════ */
+function renderKPI(){
+  const open = TASKS.filter(t=>t.status!=='done').length;
+  const today = TASKS.filter(t=>t.due==='2026-05-19' && t.status!=='done').length;
+  const done = TASKS.filter(t=>t.status==='done').length;
+  const overdue = TASKS.filter(t=>new Date(t.due)<TODAY && t.status!=='done').length;
+
+  const cards = [
+    { label:'Active projects', val:PROJECTS.length, delta:'+1 this week', icon:'🗂', color:'from-indigo-500/30 to-purple-500/20' },
+    { label:'Open tasks',      val:open,            delta:`${today} due today`, icon:'✓', color:'from-purple-500/30 to-pink-500/20' },
+    { label:'Completed · 7d',  val:38,              delta:'+18% vs prev', icon:'⚡', color:'from-cyan-500/30 to-indigo-500/20' },
+    { label:'Overdue',         val:overdue,         delta:'needs attention', icon:'⏱', color:'from-rose-500/30 to-amber-500/20', alert:true }
+  ];
+
+  $('#kpiGrid').innerHTML = cards.map((c,i)=>`
+    <div class="glass rounded-2xl p-5 card-hover relative overflow-hidden fade-up" style="animation-delay:${i*60}ms">
+      <div class="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-gradient-to-br ${c.color} blur-2xl"></div>
+      <div class="flex items-center justify-between relative">
+        <div class="text-[10.5px] uppercase tracking-[0.14em] text-white/50">${c.label}</div>
+        <div class="text-[15px] opacity-80">${c.icon}</div>
+      </div>
+      <div class="flex items-baseline gap-2 mt-2 relative">
+        <div class="text-[34px] font-bold num tracking-tight kpi-num" data-target="${c.val}">0</div>
+      </div>
+      <div class="text-[12px] mt-1 ${c.alert?'text-rose-400':'text-white/50'} relative">${c.delta}</div>
+    </div>`).join('');
+
+  // animate counts
+  $$('.kpi-num').forEach(el => countUp(el, +el.dataset.target));
+  countUp($('#heroOpen'), open);
+  countUp($('#heroToday'), today);
+  $('#navTaskCount').textContent = open;
+}
+
+function renderVelocity(){
+  const data = [4,7,3,9,11,6,8,5,12,9,14,10,13,7];
+  const max = Math.max(...data);
+  $('#velocityChart').innerHTML = data.map((v,i)=>{
+    const h = (v/max)*100;
+    const today = i===data.length-1;
+    return `<div class="flex-1 group flex flex-col items-center justify-end gap-1.5 cursor-default">
+      <div class="text-[10px] font-mono text-white/40 opacity-0 group-hover:opacity-100 transition">${v}</div>
+      <div class="w-full rounded-t-md transition-all duration-300 group-hover:opacity-100 ${today?'opacity-100':'opacity-70'}"
+           style="height:0%;background:${today?'linear-gradient(180deg,#22D3EE,#A855F7)':'linear-gradient(180deg,#6366F1,#A855F7)'};box-shadow:${today?'0 0 12px rgba(34,211,238,0.4)':'none'}"
+           data-h="${h}"></div>
+    </div>`;
+  }).join('');
+  // animate bars
+  requestAnimationFrame(()=>{
+    $$('#velocityChart > div > div:last-child').forEach((b,i)=>{
+      setTimeout(()=>b.style.height = b.dataset.h+'%', 60*i);
+    });
+  });
+}
+
+function renderRing(pct=64){
+  const c = 2*Math.PI*50;
+  const off = c - c*(pct/100);
+  $('#ringFG').style.transition = 'stroke-dashoffset 1.4s cubic-bezier(.2,.7,.2,1)';
+  setTimeout(()=>{ $('#ringFG').setAttribute('stroke-dashoffset', off); }, 100);
+  countUp($('#ringPct'), pct, 1400);
+}
+
+function renderProjectsGrid(){
+  $('#projGrid').innerHTML = PROJECTS.map((p,i)=>{
+    const tasks = projTasks(p.id);
+    const prog = projProgress(p.id);
+    return `<div onclick="openProject('${p.id}')" class="glass card-hover rounded-2xl p-5 cursor-pointer fade-up relative overflow-hidden" style="animation-delay:${i*60}ms">
+      <div class="absolute -top-10 -right-10 w-32 h-32 rounded-full blur-3xl" style="background:${p.color};opacity:.18"></div>
+      <div class="flex items-start gap-3 relative">
+        <div class="w-11 h-11 rounded-xl grid place-items-center text-[18px]" style="background:${p.color}22;border:1px solid ${p.color}55">${p.emoji}</div>
+        <div class="min-w-0 flex-1">
+          <div class="font-semibold text-[15px] truncate">${p.name}</div>
+          <div class="text-[12px] text-white/50 truncate">${p.desc}</div>
+        </div>
+        <div class="text-[11px] text-white/40 font-mono">${p.due}</div>
+      </div>
+      <div class="mt-4 flex items-center gap-3 relative">
+        <div class="avstack flex">${p.team.slice(0,4).map(t=>avatar(t,24)).join('')}${p.team.length>4?`<div class="av w-6 h-6 rounded-full bg-white/10 grid place-items-center text-[9px] font-medium text-white/70">+${p.team.length-4}</div>`:''}</div>
+        <div class="ml-auto text-[11px] text-white/50 font-mono num"><span class="text-white font-semibold">${prog}%</span></div>
+      </div>
+      <div class="mt-2.5 h-1.5 rounded-full bg-white/5 overflow-hidden">
+        <div class="bar-fill h-full rounded-full" style="width:${prog}%"></div>
+      </div>
+      <div class="mt-3 flex items-center justify-between text-[11px] text-white/50">
+        <span>${tasks.length} tasks · ${tasks.filter(t=>t.status==='done').length} done</span>
+        <span class="badge"><span class="dot text-emerald-400"></span>On track</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderDeadlines(){
+  const items = TASKS.filter(t=>t.status!=='done').sort((a,b)=>new Date(a.due)-new Date(b.due)).slice(0,6);
+  $('#deadlines').innerHTML = items.map(t=>{
+    const p = project(t.proj);
+    return `<div onclick="openTaskDetail(${t.id})" class="flex items-center gap-3 p-3 rounded-xl hover:bg-white/5 cursor-pointer transition group">
+      <div class="w-1 self-stretch rounded-full" style="background:${p.color}"></div>
+      <div class="min-w-0 flex-1">
+        <div class="text-[13.5px] truncate group-hover:translate-x-0.5 transition">${t.title}</div>
+        <div class="text-[11.5px] text-white/40 mt-0.5 flex items-center gap-1.5"><span>${p.name}</span>·<span>${(t.labels||[]).slice(0,2).map(labelPill).join(' ')}</span></div>
+      </div>
+      ${prioPill(t.prio)}
+      <div class="text-[11.5px] font-mono num ${dueColor(t.due)} w-[70px] text-right">${fmt(t.due)}</div>
+      ${avatar(t.assignee,26)}
+    </div>`;
+  }).join('');
+}
+
+function renderActivity(){
+  $('#activity').innerHTML = ACTIVITY.map(a=>`
+    <li class="flex items-start gap-3">
+      ${avatar(a.who, 28)}
+      <div class="leading-snug flex-1 min-w-0">
+        <div class="text-[12.5px]"><span class="font-semibold">${person(a.who).name.split(' ')[0]}</span> <span class="text-white/50">${a.verb}</span> <span class="font-medium">${a.what}</span></div>
+        <div class="text-[11.5px] text-white/40">${a.meta}</div>
+      </div>
+      <div class="text-[10.5px] text-white/40 font-mono shrink-0">${a.when}</div>
+    </li>`).join('');
+}
+
+/* ═══════════════════════ PROJECTS NAV ═══════════════════════ */
+function renderProjNav(){
+  $('#projNav').innerHTML = PROJECTS.map(p=>`
+    <a onclick="openProject('${p.id}')" class="nav-item flex items-center gap-3 px-3 py-2 rounded-xl text-[13px] cursor-pointer text-white/60 tip" data-tip="${p.name}">
+      <span class="w-2 h-2 rounded-sm shrink-0" style="background:${p.color};box-shadow:0 0 6px ${p.color}"></span>
+      <span class="nav-label truncate flex-1">${p.name}</span>
+      <span class="nav-badge text-[10px] font-mono text-white/40">${projTasks(p.id).length}</span>
+    </a>`).join('');
+  // also fill project select
+  $('#projSelect').innerHTML = PROJECTS.map(p=>`<option value="${p.id}">${p.emoji} ${p.name}</option>`).join('');
+}
+
+function openProject(id){
+  state.curProj = id;
+  $('#projSelect').value = id;
+  $('#curProjName').textContent = project(id).name;
+  show('projects');
+  renderBoard(); renderProjList(); renderProjCal();
+}
+function switchProject(id){ openProject(id); }
+
+function setProjView(v, e){
+  $$('[data-pview]').forEach(s=>s.classList.toggle('active', s.dataset.pview===v));
+  if (e){ e.currentTarget.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('on')); e.currentTarget.classList.add('on'); }
+}
+
+/* ═══════════════════════ BOARD ═══════════════════════ */
+function renderBoard(){
+  $('#boardCols').innerHTML = STATUSES.map(s=>{
+    const items = TASKS.filter(t=>t.status===s.id && t.proj===state.curProj);
+    return `<div class="w-[300px] shrink-0 glass rounded-2xl flex flex-col" data-col="${s.id}">
+      <div class="px-4 py-3 flex items-center gap-2 border-b border-white/10">
+        <span class="dot" style="color:${s.color}"></span>
+        <span class="text-[13px] font-semibold">${s.label}</span>
+        <span class="text-[11px] font-mono text-white/40">${items.length}</span>
+        <button onclick="openTaskModal('${s.id}')" class="ml-auto w-6 h-6 grid place-items-center rounded-md hover:bg-white/10 text-white/60">
+          <svg viewBox="0 0 24 24" class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
+      <div class="p-2.5 space-y-2 flex-1 min-h-[120px] dropzone overflow-y-auto scroll-thin" data-col="${s.id}">
+        ${items.map(t=>renderCard(t)).join('')}
+      </div>
+    </div>`;
+  }).join('');
+  attachDnD();
+}
+
+function renderCard(t){
+  const p = project(t.proj);
+  const checks = (t.checklist||[]); const done = checks.filter(c=>c.d).length;
+  return `<article draggable="true" data-id="${t.id}" onclick="openTaskDetail(${t.id})"
+    class="task-card group glass-strong rounded-xl p-3 card-hover cursor-grab active:cursor-grabbing relative overflow-hidden">
+    <div class="absolute inset-x-0 -top-px h-px" style="background:linear-gradient(90deg, transparent, ${p.color}, transparent)"></div>
+    <div class="flex items-center justify-between mb-2">
+      <span class="text-[10.5px] text-white/40 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-sm" style="background:${p.color}"></span>${p.name.split(' ')[0]}</span>
+      ${prioPill(t.prio)}
+    </div>
+    <div class="text-[13.5px] font-medium leading-snug mb-2.5">${t.title}</div>
+    ${(t.labels||[]).length?`<div class="flex flex-wrap gap-1 mb-2.5">${t.labels.map(labelPill).join('')}</div>`:''}
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-2 text-[11px] text-white/50">
+        ${checks.length?`<span class="flex items-center gap-1"><svg viewBox="0 0 24 24" class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m5 12 5 5 9-11"/></svg>${done}/${checks.length}</span>`:''}
+        ${t.comments?.length?`<span class="flex items-center gap-1"><svg viewBox="0 0 24 24" class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 1 4 7.5L3 21z"/></svg>${t.comments.length}</span>`:''}
+        <span class="font-mono ${dueColor(t.due)}">${fmt(t.due)}</span>
+      </div>
+      ${avatar(t.assignee,22)}
+    </div>
+  </article>`;
+}
+
+function attachDnD(){
+  $$('.task-card').forEach(c => {
+    c.addEventListener('dragstart', e=>{ dragId = +c.dataset.id; c.classList.add('dragging'); e.dataTransfer.effectAllowed='move'; });
+    c.addEventListener('dragend', ()=>c.classList.remove('dragging'));
+  });
+  $$('.dropzone').forEach(z => {
+    z.addEventListener('dragover', e=>{ e.preventDefault(); z.classList.add('drop-active'); });
+    z.addEventListener('dragleave', ()=>z.classList.remove('drop-active'));
+    z.addEventListener('drop', e=>{
+      e.preventDefault(); z.classList.remove('drop-active');
+      const t = TASKS.find(x=>x.id===dragId); if(!t) return;
+      const from = t.status; t.status = z.dataset.col;
+      renderBoard(); renderTasks(); renderDeadlines(); renderKPI();
+      if (from!=='done' && t.status==='done'){
+        const r = z.getBoundingClientRect();
+        confetti(r.left+r.width/2, r.top+40);
+        toast(`✓ Completed: ${t.title}`);
+      }
+    });
+  });
+}
+
+/* Project list & calendar views (within Projects) */
+function renderProjList(){
+  const items = projTasks(state.curProj);
+  $('#projListView').innerHTML = `
+    <div class="hidden md:grid grid-cols-[36px_1fr_140px_120px_110px_110px] text-[10.5px] uppercase tracking-[0.14em] text-white/40 px-4 py-3 border-b border-white/10 bg-white/[0.02]">
+      <div></div><div>Task</div><div>Assignee</div><div>Priority</div><div>Due</div><div>Status</div>
+    </div>
+    <div class="divide-y divide-white/5">
+      ${items.map(t=>taskRow(t,true)).join('')}
+    </div>`;
+}
+function renderProjCal(){
+  // mini month with this project's tasks
+  const d = new Date(2026,4,1);
+  renderCalendarInto($('#projCalView'), d, projTasks(state.curProj));
+}
+
+/* ═══════════════════════ TASKS LIST ═══════════════════════ */
+function taskRow(t, narrow){
+  const p = project(t.proj);
+  const cols = narrow ? 'grid-cols-[36px_1fr_140px_120px_110px_110px]' : 'grid-cols-[36px_1fr_140px_160px_120px_110px_110px]';
+  return `<div class="grid ${cols} items-center px-4 py-2.5 hover:bg-white/[0.04] transition group cursor-pointer" onclick="openTaskDetail(${t.id})">
+    <span onclick="event.stopPropagation();toggleDone(${t.id}, event)" class="check ${t.status==='done'?'done':''}">
+      ${t.status==='done'?`<svg viewBox="0 0 24 24" class="w-3 h-3 text-white" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 5 5 9-11"/></svg>`:''}
+    </span>
+    <div class="${t.status==='done'?'line-through text-white/40':''} truncate pr-3 text-[13.5px]">${t.title}</div>
+    <div class="flex items-center gap-2 text-[12px]">${avatar(t.assignee,22)}<span class="text-white/60 truncate">${person(t.assignee).name.split(' ')[0]}</span></div>
+    ${narrow?'':`<div class="text-[12px] flex items-center gap-2 truncate"><span class="w-1.5 h-1.5 rounded-sm" style="background:${p.color}"></span><span class="truncate text-white/60">${p.name}</span></div>`}
+    <div>${prioPill(t.prio)}</div>
+    <div class="text-[12px] font-mono num ${dueColor(t.due)}">${fmt(t.due)}</div>
+    <div>${statusPill(t.status)}</div>
+  </div>`;
+}
+
+function renderTasks(){
+  const q = $('#taskSearch').value.trim().toLowerCase();
+  const fs = $('#filterStatus').value;
+  const fp = $('#filterPrio').value;
+  const fa = $('#filterAssignee').value;
+  const so = $('#filterSort').value;
+  let list = TASKS.filter(t =>
+    (!q || t.title.toLowerCase().includes(q) || (t.labels||[]).some(l=>l.includes(q))) &&
+    (!fs || t.status===fs) &&
+    (!fp || t.prio===fp) &&
+    (!fa || t.assignee===fa)
+  );
+  const prioRank = { urgent:0, high:1, med:2, low:3 };
+  if (so==='due') list.sort((a,b)=>new Date(a.due)-new Date(b.due));
+  else if (so==='prio') list.sort((a,b)=>prioRank[a.prio]-prioRank[b.prio]);
+  else if (so==='title') list.sort((a,b)=>a.title.localeCompare(b.title));
+  $('#taskCountLabel').textContent = list.length;
+  $('#taskRows').innerHTML = list.map(t=>taskRow(t)).join('') ||
+    `<div class="px-5 py-12 text-center text-white/40 text-[13px]">No tasks match.</div>`;
+}
+
+function toggleDone(id, e){
+  const t = TASKS.find(x=>x.id===id); if(!t) return;
+  const wasDone = t.status==='done';
+  t.status = wasDone ? 'progress' : 'done';
+  renderTasks(); renderBoard(); renderDeadlines(); renderKPI();
+  if (!wasDone && e){
+    confetti(e.clientX, e.clientY);
+    toast(`✓ Completed: ${t.title}`);
+  }
+}
+
+function quickAdd(e){
+  e.preventDefault();
+  const inp = e.target.q;
+  const title = inp.value.trim();
+  if (!title) return;
+  TASKS.unshift({
+    id: Date.now(), title, proj: state.curProj==='web'?'web':state.curProj, status:'todo',
+    prio:'med', assignee:'MK', due:'2026-05-22', labels:[], checklist:[], comments:[]
+  });
+  inp.value='';
+  renderTasks(); renderBoard(); renderKPI(); renderDeadlines();
+  toast('Task added');
+}
+
+function globalFilter(v){
+  $('#taskSearch').value = v;
+  show('tasks');
+  renderTasks();
+}
+
+/* ═══════════════════════ TASK DETAIL DRAWER ═══════════════════════ */
+function openTaskDetail(id){
+  const t = TASKS.find(x=>x.id===id); if(!t) return;
+  const p = project(t.proj);
+  $('#taskDetailBody').innerHTML = `
+    <div class="px-6 pt-5 pb-4 border-b border-white/10 sticky top-0 glass-strong z-10">
+      <div class="flex items-center justify-between mb-2">
+        <div class="text-[11px] uppercase tracking-[0.14em] text-white/40 flex items-center gap-2">
+          <span class="w-1.5 h-1.5 rounded-sm" style="background:${p.color}"></span>${p.name} · #${t.id}
+        </div>
+        <button onclick="closeTaskDetail()" class="w-8 h-8 rounded-lg hover:bg-white/10 grid place-items-center text-white/60"><svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+      </div>
+      <div class="flex items-center gap-3">
+        <span onclick="toggleDone(${t.id}, event); openTaskDetail(${t.id})" class="check ${t.status==='done'?'done':''}">${t.status==='done'?`<svg viewBox="0 0 24 24" class="w-3 h-3 text-white" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 5 5 9-11"/></svg>`:''}</span>
+        <h2 class="text-[20px] font-bold tracking-tight ${t.status==='done'?'line-through text-white/50':''}">${t.title}</h2>
+      </div>
+    </div>
+
+    <div class="px-6 py-5 space-y-5">
+      <!-- meta -->
+      <div class="grid grid-cols-2 gap-3 text-[12.5px]">
+        <div>
+          <div class="text-[10.5px] uppercase tracking-[0.12em] text-white/40 mb-1.5">Assignee</div>
+          <div class="flex items-center gap-2">${avatar(t.assignee,24)} ${person(t.assignee).name}</div>
+        </div>
+        <div>
+          <div class="text-[10.5px] uppercase tracking-[0.12em] text-white/40 mb-1.5">Due</div>
+          <div class="font-mono num ${dueColor(t.due)}">${fmt(t.due)}</div>
+        </div>
+        <div>
+          <div class="text-[10.5px] uppercase tracking-[0.12em] text-white/40 mb-1.5">Priority</div>
+          <div>${prioPill(t.prio)}</div>
+        </div>
+        <div>
+          <div class="text-[10.5px] uppercase tracking-[0.12em] text-white/40 mb-1.5">Status</div>
+          <div>${statusPill(t.status)}</div>
+        </div>
+      </div>
+
+      ${(t.labels||[]).length?`<div>
+        <div class="text-[10.5px] uppercase tracking-[0.12em] text-white/40 mb-2">Labels</div>
+        <div class="flex flex-wrap gap-1.5">${t.labels.map(labelPill).join('')}</div>
+      </div>`:''}
+
+      <div>
+        <div class="text-[10.5px] uppercase tracking-[0.12em] text-white/40 mb-2">Description</div>
+        <div class="text-[13.5px] leading-relaxed text-white/80">${t.notes || '<span class="text-white/40">No description.</span>'}</div>
+      </div>
+
+      <!-- checklist -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <div class="text-[10.5px] uppercase tracking-[0.12em] text-white/40">Checklist</div>
+          ${(t.checklist||[]).length?`<div class="text-[11px] text-white/50 font-mono">${t.checklist.filter(c=>c.d).length}/${t.checklist.length}</div>`:''}
+        </div>
+        ${(t.checklist||[]).length?`<div class="space-y-1.5">${t.checklist.map((c,i)=>`
+          <label class="flex items-center gap-2.5 p-2 rounded-lg hover:bg-white/[0.04] transition cursor-pointer text-[13px]">
+            <span class="check ${c.d?'done':''}" onclick="toggleCheck(${t.id},${i}, event)">${c.d?`<svg viewBox="0 0 24 24" class="w-3 h-3 text-white" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 5 5 9-11"/></svg>`:''}</span>
+            <span class="${c.d?'line-through text-white/40':''}">${c.t}</span>
+          </label>`).join('')}</div>`:'<div class="text-white/40 text-[13px]">No checklist items.</div>'}
+        <button onclick="addCheck(${t.id})" class="mt-2 text-[12px] text-white/50 hover:text-white">+ Add item</button>
+      </div>
+
+      <!-- comments -->
+      <div>
+        <div class="text-[10.5px] uppercase tracking-[0.12em] text-white/40 mb-2">Comments · ${(t.comments||[]).length}</div>
+        <div class="space-y-3">
+          ${(t.comments||[]).map(c=>`
+            <div class="flex items-start gap-2.5">
+              ${avatar(c.by,28)}
+              <div class="flex-1 min-w-0">
+                <div class="text-[12px]"><span class="font-semibold">${person(c.by).name.split(' ')[0]}</span> <span class="text-white/40">· ${c.w}</span></div>
+                <div class="text-[13px] text-white/80 mt-0.5">${c.t}</div>
+              </div>
+            </div>`).join('')}
+        </div>
+        <form onsubmit="addComment(event, ${t.id})" class="mt-3 flex items-center gap-2">
+          ${avatar('MK',28)}
+          <input name="msg" placeholder="Write a comment…" class="inp"/>
+          <button class="btn-gradient ripple px-3 h-9 rounded-lg text-[12.5px] font-semibold text-white">Send</button>
+        </form>
+      </div>
+    </div>
+  `;
+  $('#taskDetail').classList.remove('hidden');
+  $('#taskDetail').classList.add('flex');
+}
+function closeTaskDetail(){ $('#taskDetail').classList.add('hidden'); $('#taskDetail').classList.remove('flex'); }
+function toggleCheck(taskId, i, e){
+  e.stopPropagation();
+  const t = TASKS.find(x=>x.id===taskId);
+  t.checklist[i].d = !t.checklist[i].d;
+  openTaskDetail(taskId);
+  if (t.checklist[i].d && e){ confetti(e.clientX, e.clientY); }
+}
+function addCheck(taskId){
+  const txt = prompt('New checklist item:');
+  if (!txt) return;
+  const t = TASKS.find(x=>x.id===taskId);
+  t.checklist.push({t:txt,d:false});
+  openTaskDetail(taskId);
+}
+function addComment(e, taskId){
+  e.preventDefault();
+  const v = e.target.msg.value.trim(); if(!v) return;
+  const t = TASKS.find(x=>x.id===taskId);
+  (t.comments ||= []).unshift({by:'MK', t:v, w:'now'});
+  e.target.reset();
+  openTaskDetail(taskId);
+}
+
+/* ═══════════════════════ CALENDAR ═══════════════════════ */
+function renderCalendar(){ renderCalendarInto($('#calGrid').parentElement.parentElement || $('#calGrid'), state.cal, TASKS); }
+function renderCalendarInto(container, d, tasks){
+  // For Calendar view -> we expect #calGrid; for project calendar, we render into #projCalView
+  const isMain = container && container.id === undefined && false; // we handle by ids
+  const grid = container.id==='projCalView' ? container : $('#calGrid');
+  const title = container.id==='projCalView' ? null : $('#calTitle');
+  const year = d.getFullYear(), month = d.getMonth();
+  if (title) title.textContent = d.toLocaleDateString('en-US',{month:'long', year:'numeric'});
+  const first = new Date(year, month, 1);
+  const off = (first.getDay()+6)%7;
+  const days = new Date(year, month+1, 0).getDate();
+  const cells = [];
+  for (let i=0;i<off;i++) cells.push({d:new Date(year,month,-off+i+1), dim:true});
+  for (let i=1;i<=days;i++) cells.push({d:new Date(year,month,i)});
+  while (cells.length%7) cells.push({d:new Date(year,month+1,cells.length-off-days+1), dim:true});
+
+  const html = `
+    ${container.id==='projCalView'?`<div class="grid grid-cols-7 text-[10.5px] uppercase tracking-[0.14em] text-white/40 border-b border-white/10">
+      <div class="px-3 py-2.5">Mon</div><div class="px-3 py-2.5">Tue</div><div class="px-3 py-2.5">Wed</div><div class="px-3 py-2.5">Thu</div><div class="px-3 py-2.5">Fri</div><div class="px-3 py-2.5">Sat</div><div class="px-3 py-2.5">Sun</div>
+    </div>`:''}
+    <div class="grid grid-cols-7">${cells.map(c=>{
+      const ds = c.d.toISOString().slice(0,10);
+      const ts = tasks.filter(t=>t.due===ds);
+      const isToday = c.d.toDateString()===TODAY.toDateString();
+      return `<div class="min-h-[120px] border-r border-b border-white/5 p-2 ${c.dim?'opacity-40':''} hover:bg-white/[0.03] transition">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[11.5px] font-mono num ${isToday?'':'text-white/50'}">${isToday?`<span class="inline-grid place-items-center w-6 h-6 rounded-full brand-gradient text-white font-semibold">${c.d.getDate()}</span>`:c.d.getDate()}</span>
+          ${ts.length>0?`<span class="text-[10px] font-mono text-white/40">${ts.length}</span>`:''}
+        </div>
+        <div class="space-y-1">
+          ${ts.slice(0,3).map(t=>{const p=project(t.proj); return `<div onclick="event.stopPropagation();openTaskDetail(${t.id})" class="text-[10.5px] truncate px-1.5 py-0.5 rounded cursor-pointer hover:scale-[1.02] transition" style="background:${p.color}22;color:${p.color};border:1px solid ${p.color}44">${t.title}</div>`;}).join('')}
+          ${ts.length>3?`<div class="text-[10px] text-white/40 px-1.5">+${ts.length-3}</div>`:''}
+        </div>
+      </div>`;
+    }).join('')}</div>`;
+  if (container.id==='projCalView') container.innerHTML = html;
+  else grid.innerHTML = cells.map(c=>{
+      const ds = c.d.toISOString().slice(0,10);
+      const ts = tasks.filter(t=>t.due===ds);
+      const isToday = c.d.toDateString()===TODAY.toDateString();
+      return `<div class="min-h-[120px] border-r border-b border-white/5 p-2 ${c.dim?'opacity-40':''} hover:bg-white/[0.03] transition">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[11.5px] font-mono num ${isToday?'':'text-white/50'}">${isToday?`<span class="inline-grid place-items-center w-6 h-6 rounded-full brand-gradient text-white font-semibold">${c.d.getDate()}</span>`:c.d.getDate()}</span>
+          ${ts.length>0?`<span class="text-[10px] font-mono text-white/40">${ts.length}</span>`:''}
+        </div>
+        <div class="space-y-1">
+          ${ts.slice(0,3).map(t=>{const p=project(t.proj); return `<div onclick="event.stopPropagation();openTaskDetail(${t.id})" class="text-[10.5px] truncate px-1.5 py-0.5 rounded cursor-pointer hover:scale-[1.02] transition" style="background:${p.color}22;color:${p.color};border:1px solid ${p.color}44">${t.title}</div>`;}).join('')}
+          ${ts.length>3?`<div class="text-[10px] text-white/40 px-1.5">+${ts.length-3}</div>`:''}
+        </div>
+      </div>`;
+    }).join('');
+}
+function calMove(d){ state.cal = new Date(state.cal.getFullYear(), state.cal.getMonth()+d, 1); renderCalendar(); }
+function calToday(){ state.cal = new Date(2026,4,1); renderCalendar(); }
+
+/* ═══════════════════════ TEAM ═══════════════════════ */
+function renderTeam(){
+  $('#teamGrid').innerHTML = PEOPLE.map((p,i)=>{
+    const tCount = TASKS.filter(t=>t.assignee===p.id && t.status!=='done').length;
+    return `<div class="glass card-hover rounded-2xl p-5 fade-up relative overflow-hidden" style="animation-delay:${i*40}ms">
+      <div class="absolute -top-12 -right-12 w-32 h-32 rounded-full blur-3xl opacity-30" style="background:${p.color}"></div>
+      <div class="flex items-start gap-3 relative">
+        <div class="relative">
+          <div class="w-12 h-12 rounded-2xl grid place-items-center text-white font-bold text-[14px]" style="background:${p.color}">${p.id}</div>
+          <span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-[#0c0a1f] ${p.online?'bg-emerald-400':'bg-white/30'}"></span>
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="font-semibold text-[14px] truncate">${p.name}</div>
+          <div class="text-[11.5px] text-white/50 truncate">${p.role}</div>
+        </div>
+        <button class="text-white/40 hover:text-white"><svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
+      </div>
+      <div class="mt-4 space-y-2.5 relative">
+        <div class="flex justify-between text-[11.5px]"><span class="text-white/50 uppercase tracking-[0.1em]">Open tasks</span><span class="font-mono num font-semibold">${tCount}</span></div>
+        <div class="flex justify-between text-[11.5px]"><span class="text-white/50 uppercase tracking-[0.1em]">Focus this week</span><span class="font-mono num font-semibold">${p.focus}%</span></div>
+        <div class="h-1.5 rounded-full bg-white/5 overflow-hidden">
+          <div class="bar-fill h-full rounded-full" style="width:${p.focus}%"></div>
+        </div>
+      </div>
+      <div class="mt-4 flex items-center gap-1.5 text-[11px] text-white/50 relative">
+        <span class="dot ${p.online?'text-emerald-400':'text-white/30'}"></span>
+        ${p.online?'Online now':'Last seen 2h ago'}
+      </div>
+    </div>`;
+  }).join('');
+  $('#onlineCount').textContent = PEOPLE.filter(p=>p.online).length;
+}
+
+/* ═══════════════════════ REPORTS ═══════════════════════ */
+function renderReports(){
+  const completed = TASKS.filter(t=>t.status==='done').length;
+  const total = TASKS.length;
+  const byStatus = STATUSES.map(s=>({s, n: TASKS.filter(t=>t.status===s.id).length}));
+  const byPrio = Object.entries(PRIOS).map(([k,v])=>({k,v, n: TASKS.filter(t=>t.prio===k).length}));
+  $('#reportsGrid').innerHTML = `
+    <div class="glass rounded-2xl p-6">
+      <div class="text-[11px] uppercase tracking-[0.14em] text-white/50">Completion rate</div>
+      <div class="text-[34px] font-bold num mt-1">${Math.round(completed/total*100)}%</div>
+      <div class="text-[12.5px] text-white/50 mt-1">${completed} of ${total} tasks shipped</div>
+      <div class="h-2 mt-4 rounded-full bg-white/5 overflow-hidden">
+        <div class="bar-fill h-full rounded-full" style="width:${(completed/total*100)}%"></div>
+      </div>
+    </div>
+    <div class="glass rounded-2xl p-6 lg:col-span-2">
+      <div class="text-[11px] uppercase tracking-[0.14em] text-white/50">By status</div>
+      <div class="text-[18px] font-semibold mt-0.5 mb-4">Workload distribution</div>
+      <div class="space-y-3">
+        ${byStatus.map(({s,n})=>{const pct = Math.round(n/total*100);
+          return `<div>
+            <div class="flex justify-between text-[12px] mb-1.5"><span class="flex items-center gap-2"><span class="dot" style="color:${s.color}"></span>${s.label}</span><span class="font-mono num">${n} · ${pct}%</span></div>
+            <div class="h-2 rounded-full bg-white/5 overflow-hidden"><div class="h-full rounded-full" style="width:${pct}%;background:${s.color}"></div></div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+    <div class="glass rounded-2xl p-6 lg:col-span-2">
+      <div class="text-[11px] uppercase tracking-[0.14em] text-white/50">By priority</div>
+      <div class="text-[18px] font-semibold mt-0.5 mb-4">Where the heat is</div>
+      <div class="grid grid-cols-4 gap-3">
+        ${byPrio.map(({k,v,n})=>`<div class="glass rounded-xl p-4 text-center">
+          <div class="text-[10.5px] uppercase tracking-[0.12em] text-white/50">${v.label}</div>
+          <div class="text-[28px] font-bold num mt-1">${n}</div>
+        </div>`).join('')}
+      </div>
+    </div>
+    <div class="glass rounded-2xl p-6">
+      <div class="text-[11px] uppercase tracking-[0.14em] text-white/50">Top contributors</div>
+      <div class="space-y-2.5 mt-4">
+        ${PEOPLE.map(p=>({p, n: TASKS.filter(t=>t.assignee===p.id).length})).sort((a,b)=>b.n-a.n).slice(0,5).map(({p,n})=>`
+          <div class="flex items-center gap-3">
+            ${avatar(p.id,28)}
+            <div class="flex-1 min-w-0">
+              <div class="text-[12.5px] truncate font-medium">${p.name}</div>
+              <div class="h-1 rounded-full bg-white/5 mt-1 overflow-hidden"><div class="bar-fill h-full rounded-full" style="width:${(n/total*100)*4}%"></div></div>
+            </div>
+            <div class="font-mono text-[11.5px] num text-white/60">${n}</div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+/* ═══════════════════════ ADMIN ═══════════════════════ */
+function renderAdmin(){
+  renderAdminKpi();
+  renderAdminMembers();
+  renderAuditLog();
+  renderPermMatrix();
+}
+function renderAdminKpi(){
+  const total = MEMBERS.length;
+  const cards = [
+    { label:'Members',        val:total, delta:`${MEMBERS.filter(m=>m.role==='admin').length} admins · ${MEMBERS.filter(m=>m.role==='viewer').length} viewers`, color:'from-indigo-500/30 to-purple-500/20', icon:'👥' },
+    { label:'Pending invites',val:2,     delta:'Sent in last 7d',     color:'from-purple-500/30 to-pink-500/20', icon:'✉' },
+    { label:'Active sessions',val:14,    delta:'Across all devices',  color:'from-cyan-500/30 to-indigo-500/20', icon:'🖥' },
+    { label:'Security score', val:'92',  delta:'SSO · 2FA · Audit on',color:'from-emerald-500/30 to-cyan-500/20', icon:'🔒' }
+  ];
+  $('#adminKpi').innerHTML = cards.map((c,i)=>`
+    <div class="glass rounded-2xl p-5 card-hover relative overflow-hidden fade-up" style="animation-delay:${i*60}ms">
+      <div class="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-gradient-to-br ${c.color} blur-2xl"></div>
+      <div class="flex items-center justify-between relative">
+        <div class="text-[10.5px] uppercase tracking-[0.14em] text-white/50">${c.label}</div>
+        <div class="text-[15px] opacity-80">${c.icon}</div>
+      </div>
+      <div class="text-[32px] font-bold num tracking-tight mt-2 relative">${c.val}</div>
+      <div class="text-[11.5px] text-white/50 mt-0.5 relative">${c.delta}</div>
+    </div>`).join('');
+}
+function renderAdminMembers(){
+  const q = ($('#adminSearch')?.value || '').trim().toLowerCase();
+  const rf = $('#adminRoleFilter')?.value || '';
+  const list = MEMBERS.filter(m => {
+    const p = person(m.id); const name = p?.name || '';
+    return (!q || name.toLowerCase().includes(q) || m.email.toLowerCase().includes(q)) && (!rf || m.role===rf);
+  });
+  $('#adminMembers').innerHTML = list.map(m=>{
+    const p = person(m.id) || { name:m.email, online:false };
+    const isMe = state.auth?.id===m.id;
+    return `<div class="grid grid-cols-[1fr_140px_120px_120px_60px] items-center px-5 py-3 hover:bg-white/[0.03] transition">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="relative">
+          ${avatar(m.id, 32)}
+          <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-[#0c0a1f] ${p.online?'bg-emerald-400':'bg-white/30'}"></span>
+        </div>
+        <div class="min-w-0">
+          <div class="text-[13.5px] font-medium truncate flex items-center gap-2">${p.name}${isMe?'<span class="text-[10px] text-white/40 font-normal">(you)</span>':''}</div>
+          <div class="text-[11.5px] text-white/40 truncate font-mono">${m.email}</div>
+        </div>
+      </div>
+      <div>
+        <select onchange="setRole('${m.id}', this.value)" ${isMe?'disabled':''} class="inp w-[120px] text-[12px] py-1 ${isMe?'opacity-60':''}">
+          <option value="admin"  ${m.role==='admin'?'selected':''}>Admin</option>
+          <option value="member" ${m.role==='member'?'selected':''}>Member</option>
+          <option value="viewer" ${m.role==='viewer'?'selected':''}>Viewer</option>
+        </select>
+      </div>
+      <div><span class="badge"><span class="dot ${p.online?'text-emerald-400':'text-white/30'}"></span>${p.online?'Online':'Away'}</span></div>
+      <div class="text-[11.5px] text-white/50 font-mono">${m.lastSeen}</div>
+      <div class="flex justify-end">
+        <button onclick="removeMember('${m.id}')" ${isMe?'disabled':''} class="w-8 h-8 rounded-lg hover:bg-rose-500/20 hover:text-rose-300 text-white/40 grid place-items-center transition ${isMe?'opacity-30 cursor-not-allowed':''}" title="Remove">
+          <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+        </button>
+      </div>
+    </div>`;
+  }).join('') || '<div class="px-5 py-12 text-center text-white/40 text-[13px]">No members match.</div>';
+}
+function setRole(id, role){
+  const m = MEMBERS.find(x=>x.id===id); if (!m) return;
+  const before = m.role; m.role = role;
+  AUDIT.unshift({ who: state.auth.id, t:`Updated role of ${person(id)?.name||id} from ${before} to ${role}`, when:'now', kind:'role' });
+  renderAuditLog(); renderAdminKpi();
+  toast(`Role updated → ${role}`);
+}
+function removeMember(id){
+  if (!confirm('Remove this member from the workspace?')) return;
+  MEMBERS = MEMBERS.filter(x=>x.id!==id);
+  AUDIT.unshift({ who: state.auth.id, t:`Removed ${person(id)?.name||id} from workspace`, when:'now', kind:'security' });
+  renderAdminMembers(); renderAdminKpi(); renderAuditLog();
+  toast('Member removed');
+}
+function renderAuditLog(){
+  const icons = { role:'⚑', invite:'✉', security:'🔒', project:'▣', session:'●' };
+  $('#auditLog').innerHTML = AUDIT.map(a=>`
+    <li class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-white/[0.03] transition">
+      ${avatar(a.who, 26)}
+      <div class="flex-1 min-w-0 leading-snug">
+        <div class="text-[12.5px]"><span class="font-semibold">${person(a.who)?.name?.split(' ')[0]||a.who}</span> <span class="text-white/70">${a.t}</span></div>
+        <div class="text-[10.5px] text-white/40 font-mono mt-0.5">${icons[a.kind]||'•'} ${a.kind} · ${a.when} ago</div>
+      </div>
+    </li>`).join('');
+}
+function renderPermMatrix(){
+  const rows = [
+    { k:'invite',           label:'Invite members' },
+    { k:'manageRoles',      label:'Change roles' },
+    { k:'workspaceSettings',label:'Workspace settings' },
+    { k:'viewBilling',      label:'View billing' },
+    { k:'manageProjects',   label:'Create projects' },
+    { k:'editTasks',        label:'Edit tasks' },
+    { k:'delete',           label:'Delete data' }
+  ];
+  const roles = ['admin','member','viewer'];
+  $('#permMatrix').innerHTML = `
+    <div class="grid grid-cols-[1fr_60px_60px_60px] gap-2 text-[10.5px] uppercase tracking-[0.12em] text-white/40 pb-2 border-b border-white/10">
+      <div>Capability</div><div class="text-center">Admin</div><div class="text-center">Member</div><div class="text-center">Viewer</div>
+    </div>
+    ${rows.map(r=>`
+      <div class="grid grid-cols-[1fr_60px_60px_60px] gap-2 items-center py-1.5">
+        <div class="text-white/80">${r.label}</div>
+        ${roles.map(role=>`<div class="text-center">${PERMS[role][r.k]?'<span class="text-emerald-400">✔</span>':'<span class="text-white/20">—</span>'}</div>`).join('')}
+      </div>`).join('')}
+  `;
+}
+
+/* Invite modal */
+function openInviteModal(){ $('#inviteModal').classList.remove('hidden'); $('#inviteModal').classList.add('flex'); }
+function closeInviteModal(){ $('#inviteModal').classList.add('hidden'); $('#inviteModal').classList.remove('flex'); }
+function submitInvite(e){
+  e.preventDefault();
+  const f = e.target;
+  const newId = (f.name.value.trim().split(/\s+/).map(s=>s[0]).join('').slice(0,2)||'AX').toUpperCase();
+  MEMBERS.unshift({ id:newId, email:f.email.value, role:f.role.value, joined:'2026-05-19', lastSeen:'never' });
+  AUDIT.unshift({ who: state.auth.id, t:`Invited ${f.email.value} as ${f.role.value}`, when:'now', kind:'invite' });
+  closeInviteModal();
+  renderAdminMembers(); renderAdminKpi(); renderAuditLog();
+  toast('Invite sent');
+}
+
+/* ═══════════════════════ MODALS ═══════════════════════ */
+function openTaskModal(statusInit){
+  const f = $('#taskForm');
+  f.reset();
+  f.proj.innerHTML = PROJECTS.map(p=>`<option value="${p.id}" ${p.id===state.curProj?'selected':''}>${p.emoji} ${p.name}</option>`).join('');
+  f.assignee.innerHTML = PEOPLE.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+  if (statusInit) f.status.value = statusInit;
+  f.due.value = '2026-05-22';
+  $('#taskModal').classList.remove('hidden'); $('#taskModal').classList.add('flex');
+  setTimeout(()=>f.title.focus(), 60);
+}
+function closeTaskModal(){ $('#taskModal').classList.add('hidden'); $('#taskModal').classList.remove('flex'); }
+function submitTask(){
+  const f = $('#taskForm');
+  if (!f.title.value.trim()){ f.title.focus(); return; }
+  TASKS.unshift({
+    id: Date.now(), title:f.title.value.trim(), proj:f.proj.value, status:f.status.value,
+    prio:f.prio.value, assignee:f.assignee.value, due:f.due.value, notes:f.notes.value, labels:[], checklist:[], comments:[]
+  });
+  closeTaskModal();
+  renderBoard(); renderTasks(); renderDeadlines(); renderKPI(); renderCalendar();
+  toast('Task created');
+}
+$('#taskForm').addEventListener('keydown', e=>{
+  if ((e.metaKey||e.ctrlKey) && e.key==='Enter'){ e.preventDefault(); submitTask(); }
+});
+
+/* Project modal */
+const PROJ_COLORS = ['#A855F7','#6366F1','#22D3EE','#EC4899','#FBBF24','#34D399','#FB7185','#818CF8'];
+function openProjectModal(){
+  const f = $('#projForm'); f.reset();
+  $('#projColors').innerHTML = PROJ_COLORS.map((c,i)=>`<button type="button" data-color="${c}" class="w-7 h-7 rounded-lg ${i===0?'ring-2 ring-white/60':''}" style="background:${c}"></button>`).join('');
+  $('#projColors').querySelectorAll('button').forEach(b=>b.addEventListener('click', ()=>{
+    $('#projColors').querySelectorAll('button').forEach(x=>x.classList.remove('ring-2','ring-white/60'));
+    b.classList.add('ring-2','ring-white/60');
+  }));
+  $('#projModal').classList.remove('hidden'); $('#projModal').classList.add('flex');
+}
+function closeProjectModal(){ $('#projModal').classList.add('hidden'); $('#projModal').classList.remove('flex'); }
+function submitProject(e){
+  e.preventDefault();
+  const f = e.target;
+  const selectedBtn = $('#projColors').querySelector('.ring-2');
+  const color = selectedBtn ? selectedBtn.dataset.color : '#A855F7';
+  PROJECTS.push({ id:'p'+Date.now(), name:f.name.value, color, emoji:'✦', lead:'MK', team:['MK'], due:'TBD', desc:f.desc.value });
+  closeProjectModal();
+  renderProjNav(); renderProjectsGrid();
+  toast('Project created');
+}
+
+/* Notifications */
+function openNotif(){
+  $('#notifList').innerHTML = NOTIFS.map(n=>`
+    <div class="px-4 py-3 flex items-start gap-3 hover:bg-white/5 cursor-pointer ${n.unread?'':'opacity-60'}">
+      ${avatar(n.who, 28)}
+      <div class="flex-1 min-w-0">
+        <div class="text-[12.5px] leading-snug">${n.t}</div>
+        <div class="text-[10.5px] text-white/40 mt-0.5 font-mono">${n.w} ago</div>
+      </div>
+      ${n.unread?'<span class="w-2 h-2 mt-1.5 rounded-full bg-purple-400"></span>':''}
+    </div>`).join('');
+  $('#notif').classList.toggle('hidden');
+}
+
+/* ═══════════════════════ COMMAND PALETTE ═══════════════════════ */
+const CMDS = [
+  { label:'Go to Dashboard', kind:'Nav', run:()=>show('dashboard') },
+  { label:'Go to Projects',  kind:'Nav', run:()=>show('projects') },
+  { label:'Go to Tasks',     kind:'Nav', run:()=>show('tasks') },
+  { label:'Go to Calendar',  kind:'Nav', run:()=>show('calendar') },
+  { label:'Go to Team',      kind:'Nav', run:()=>show('team') },
+  { label:'Go to Reports',   kind:'Nav', run:()=>show('reports') },
+  { label:'Go to Settings',  kind:'Nav', run:()=>show('settings') },
+  { label:'Create task',     kind:'Action', run:()=>openTaskModal() },
+  { label:'Create project',  kind:'Action', run:()=>openProjectModal() },
+  { label:'Toggle theme',    kind:'Action', run:()=>toggleTheme() },
+  { label:'Collapse sidebar',kind:'Action', run:()=>toggleSidebar() },
+  { label:'Go to Admin',     kind:'Admin',  run:()=>show('admin'),       adminOnly:true },
+  { label:'Invite member',   kind:'Admin',  run:()=>openInviteModal(),   adminOnly:true },
+  { label:'Sign out',        kind:'Account',run:()=>doLogout() }
+];
+function openCmd(){ $('#cmd').classList.remove('hidden'); $('#cmd').classList.add('flex'); $('#cmdInput').value=''; state.cmdIdx=0; renderCmd(); setTimeout(()=>$('#cmdInput').focus(),60); }
+function closeCmd(){ $('#cmd').classList.add('hidden'); $('#cmd').classList.remove('flex'); }
+function renderCmd(){
+  const q = $('#cmdInput').value.trim().toLowerCase();
+  const isAdmin = state.auth?.role==='admin';
+  const hits = TASKS.filter(t=>!q||t.title.toLowerCase().includes(q)).slice(0,6).map(t=>({label:t.title, kind:'Task · '+project(t.proj).name, run:()=>{ closeCmd(); openTaskDetail(t.id); }}));
+  const items = [...CMDS.filter(c=>(!c.adminOnly||isAdmin) && (!q||c.label.toLowerCase().includes(q))), ...hits];
+  if (state.cmdIdx>=items.length) state.cmdIdx=0;
+  $('#cmdList').innerHTML = items.map((c,i)=>`
+    <div onmouseenter="state.cmdIdx=${i};renderCmd()" onclick="runCmd(${i})"
+      class="${i===state.cmdIdx?'bg-gradient-to-r from-indigo-500/20 to-purple-500/15 border border-purple-500/30':'border border-transparent'} flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] cursor-pointer transition">
+      <span class="w-5 h-5 grid place-items-center text-white/40">
+        <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+      </span>
+      <span class="flex-1 truncate">${c.label}</span>
+      <span class="text-[10.5px] text-white/40 font-mono">${c.kind}</span>
+    </div>`).join('') || '<div class="px-3 py-6 text-center text-[12.5px] text-white/40">No matches</div>';
+  window._cmdItems = items;
+}
+function runCmd(i){ const it = (window._cmdItems||[])[i]; if (it){ it.run(); closeCmd(); } }
+$('#cmdInput').addEventListener('input', renderCmd);
+$('#cmdInput').addEventListener('keydown', e=>{
+  const items = window._cmdItems||[];
+  if (e.key==='ArrowDown'){ state.cmdIdx=Math.min(state.cmdIdx+1,items.length-1); renderCmd(); e.preventDefault(); }
+  else if (e.key==='ArrowUp'){ state.cmdIdx=Math.max(state.cmdIdx-1,0); renderCmd(); e.preventDefault(); }
+  else if (e.key==='Enter'){ runCmd(state.cmdIdx); }
+  else if (e.key==='Escape'){ closeCmd(); }
+});
+
+/* filter inputs */
+['taskSearch','filterStatus','filterPrio','filterAssignee','filterSort'].forEach(id=>document.getElementById(id).addEventListener('input', renderTasks));
+
+/* Keyboard shortcuts */
+document.addEventListener('keydown', e=>{
+  if ((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); openCmd(); return; }
+  if (e.key==='Escape'){ closeTaskModal(); closeCmd(); closeProjectModal(); closeTaskDetail(); $('#notif').classList.add('hidden'); }
+  const t = e.target;
+  if (t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT') return;
+  if (e.key==='d') show('dashboard');
+  if (e.key==='p') show('projects');
+  if (e.key==='t') show('tasks');
+  if (e.key==='c') show('calendar');
+  if (e.key==='n') openTaskModal();
+});
+
+/* close notif when clicking outside */
+document.addEventListener('click', e=>{
+  if (!e.target.closest('#notif') && !e.target.closest('[onclick*="openNotif"]')) $('#notif').classList.add('hidden');
+});
+
+/* ═══════════════════════ INIT ═══════════════════════ */
+function init(){
+  // populate assignee filter
+  $('#filterAssignee').innerHTML = '<option value="">Anyone</option>' + PEOPLE.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+  renderProjNav();
+  renderKPI();
+  renderVelocity();
+  renderRing(64);
+  renderProjectsGrid();
+  renderDeadlines();
+  renderActivity();
+  renderBoard();
+  renderProjList();
+  renderProjCal();
+  renderTasks();
+  renderCalendar();
+  renderTeam();
+}
+// Restore session if present, else show login
+function boot(){
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem('nebula.session')||'null'); } catch(_){}
+  if (saved && ACCOUNTS.find(a=>a.email===saved.email)){
+    state.auth = saved;
+    enterApp();
+  } else {
+    document.getElementById('app').classList.add('hidden');
+    document.getElementById('loginScreen').classList.remove('hidden');
+  }
+}
+setTimeout(boot, 100);
+</script>
+</body>
+</html>

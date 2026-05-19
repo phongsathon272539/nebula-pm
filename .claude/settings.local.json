@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:api.anthropic.com)",
+      "Bash(cd /c/Users/usEr/.claude/projects/C--Users-usEr-Documents-Claude-Code-my-Project-Management/afbec580-270b-4865-8dab-eb895cdabdfb/tool-results && ls -la)",
+      "Bash(mkdir -p extracted)",
+      "Bash(tar -xzf webfetch-1779205681111-b3760w.bin -C extracted)",
+      "Bash(gunzip -c webfetch-1779205681111-b3760w.bin)",
+      "Bash(cp \"/c/Users/usEr/.claude/projects/C--Users-usEr-Documents-Claude-Code-my-Project-Management/afbec580-270b-4865-8dab-eb895cdabdfb/tool-results/extracted/my-project-management/project/Nebula.html\" \"/c/Users/usEr/Documents/Claude Code/my Project Management/Nebula.html\" && ls -la \"/c/Users/usEr/Documents/Claude Code/my Project Management/\")",
+      "mcp__Claude_in_Chrome__tabs_context_mcp",
+      "Bash(cat server.log)",
+      "Bash(python -m http.server 8000)",
+      "Bash(npx http-server *)",
+      "Bash(pkill -f \"http-server\")",
+      "Bash(pkill -f \"node\")",
+      "Bash(npm install *)",
+      "Bash(git init *)",
+      "Bash(git config *)",
+      "Bash(git add *)",
+      "Bash(git commit -m 'Initial commit: Nebula PM with Supabase + Vercel backend *)"
+    ]
+  }
+}
