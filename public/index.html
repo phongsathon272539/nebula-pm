@@ -1212,6 +1212,69 @@ const TODAY = new Date('2026-05-19');
 let state = { view:'dashboard', curProj:'web', cal: new Date(2026,4,1), cmdIdx:0, sidebarCollapsed:false, auth:null };
 let dragId = null;
 
+/* ═══════════════════════ API LAYER ═══════════════════════ */
+const API_BASE = window.location.origin === 'http://localhost:3000' ? 'http://localhost:3000' : window.location.origin;
+
+async function apiCall(endpoint, method = 'GET', body = null) {
+  const token = state.auth?.token || localStorage.getItem('nebula.token');
+  const options = {
+    method,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token && { 'Authorization': `Bearer ${token}` })
+    }
+  };
+  if (body) options.body = JSON.stringify(body);
+
+  try {
+    const url = `${API_BASE}${endpoint}`;
+    console.log(`[API] ${method} ${endpoint}`);
+    const res = await fetch(url, options);
+    if (!res.ok) {
+      const err = await res.json().catch(()=>({error: `HTTP ${res.status}`}));
+      throw new Error(err.error || `HTTP ${res.status}`);
+    }
+    const data = await res.json();
+    console.log(`[API] ✓ ${endpoint}`, data);
+    return data;
+  } catch (err) {
+    console.error('[API] Error:', err);
+    if (!endpoint.includes('/api/auth')) {
+      toast(`⚠ ${err.message}`, 'error');
+    }
+    return null;
+  }
+}
+
+async function apiLogin(email, password) {
+  const data = await apiCall('/api/auth', 'POST', { email, password });
+  if (data?.token) {
+    localStorage.setItem('nebula.token', data.token);
+    state.auth = { ...data.user, token: data.token };
+  }
+  return data;
+}
+
+async function apiGetProjects() {
+  return await apiCall('/api/projects') || [];
+}
+
+async function apiGetTasks() {
+  return await apiCall('/api/tasks') || [];
+}
+
+async function apiUpdateTask(id, updates) {
+  return await apiCall(`/api/tasks?id=${id}`, 'PUT', updates);
+}
+
+async function apiGetMembers() {
+  return await apiCall('/api/admin/members') || [];
+}
+
+async function apiUpdateMember(id, updates) {
+  return await apiCall(`/api/admin/members?id=${id}`, 'PUT', updates);
+}
+
 /* ═══════════════════════ AUTH ═══════════════════════ */
 const ACCOUNTS = [
   { email:'admin@acme.studio',  password:'admin123',  id:'MK', role:'admin' },
@@ -1245,30 +1308,32 @@ let AUDIT = [
   { who:'JT', t:'Signed in from new device — iPad · Bangkok',       when:'6d',  kind:'session' }
 ];
 
-function doLogin(e){
+async function doLogin(e){
   e.preventDefault();
   const f = e.target;
   const email = f.email.value.trim().toLowerCase();
   const pw = f.password.value;
-  const acc = ACCOUNTS.find(a => a.email===email && a.password===pw);
-  if (!acc){
+
+  const result = await apiLogin(email, pw);
+  if (!result?.token){
     const err = document.getElementById('loginError');
     err.classList.remove('hidden');
     document.querySelector('.login-card').classList.add('shake');
     setTimeout(()=>document.querySelector('.login-card').classList.remove('shake'), 600);
     return;
   }
-  startSession(acc);
+
+  startSession(result.user);
 }
 function quickLogin(kind){
   const acc = kind==='admin' ? ACCOUNTS[0] : ACCOUNTS[1];
   document.querySelector('#loginForm [name=email]').value = acc.email;
   document.querySelector('#loginForm [name=password]').value = acc.password;
-  setTimeout(()=>startSession(acc), 200);
+  setTimeout(()=>doLogin(new Event('submit')), 200);
 }
-function startSession(acc){
-  const p = person(acc.id) || { id:acc.id, name:acc.email.split('@')[0], color:'linear-gradient(135deg,#6366F1,#A855F7)' };
-  state.auth = { id:acc.id, email:acc.email, role:acc.role, name:p.name };
+function startSession(user){
+  const p = person(user.id) || { id:user.id, name:user.email.split('@')[0], color:'linear-gradient(135deg,#6366F1,#A855F7)' };
+  state.auth = { ...user, name: p.name };
   try { localStorage.setItem('nebula.session', JSON.stringify(state.auth)); } catch(_){}
   enterApp();
 }
@@ -1632,10 +1697,15 @@ function attachDnD(){
   $$('.dropzone').forEach(z => {
     z.addEventListener('dragover', e=>{ e.preventDefault(); z.classList.add('drop-active'); });
     z.addEventListener('dragleave', ()=>z.classList.remove('drop-active'));
-    z.addEventListener('drop', e=>{
+    z.addEventListener('drop', async e=>{
       e.preventDefault(); z.classList.remove('drop-active');
       const t = TASKS.find(x=>x.id===dragId); if(!t) return;
-      const from = t.status; t.status = z.dataset.col;
+      const from = t.status;
+      const newStatus = z.dataset.col;
+
+      await apiUpdateTask(dragId, { status: newStatus });
+      t.status = newStatus;
+
       renderBoard(); renderTasks(); renderDeadlines(); renderKPI();
       if (from!=='done' && t.status==='done'){
         const r = z.getBoundingClientRect();
@@ -1701,10 +1771,14 @@ function renderTasks(){
     `<div class="px-5 py-12 text-center text-white/40 text-[13px]">No tasks match.</div>`;
 }
 
-function toggleDone(id, e){
+async function toggleDone(id, e){
   const t = TASKS.find(x=>x.id===id); if(!t) return;
   const wasDone = t.status==='done';
-  t.status = wasDone ? 'progress' : 'done';
+  const newStatus = wasDone ? 'progress' : 'done';
+
+  await apiUpdateTask(id, { status: newStatus });
+  t.status = newStatus;
+
   renderTasks(); renderBoard(); renderDeadlines(); renderKPI();
   if (!wasDone && e){
     confetti(e.clientX, e.clientY);
@@ -1717,10 +1791,13 @@ function quickAdd(e){
   const inp = e.target.q;
   const title = inp.value.trim();
   if (!title) return;
-  TASKS.unshift({
+  const newTask = {
     id: Date.now(), title, proj: state.curProj==='web'?'web':state.curProj, status:'todo',
     prio:'med', assignee:'MK', due:'2026-05-22', labels:[], checklist:[], comments:[]
-  });
+  };
+  TASKS.unshift(newTask);
+  // Also save to API
+  apiCall('/api/tasks', 'POST', newTask).catch(err => console.error('Failed to save task:', err));
   inp.value='';
   renderTasks(); renderBoard(); renderKPI(); renderDeadlines();
   toast('Task added');
@@ -2049,15 +2126,20 @@ function renderAdminMembers(){
     </div>`;
   }).join('') || '<div class="px-5 py-12 text-center text-white/40 text-[13px]">No members match.</div>';
 }
-function setRole(id, role){
+async function setRole(id, role){
   const m = MEMBERS.find(x=>x.id===id); if (!m) return;
-  const before = m.role; m.role = role;
+  const before = m.role;
+
+  await apiUpdateMember(id, { role });
+  m.role = role;
+
   AUDIT.unshift({ who: state.auth.id, t:`Updated role of ${person(id)?.name||id} from ${before} to ${role}`, when:'now', kind:'role' });
   renderAuditLog(); renderAdminKpi();
   toast(`Role updated → ${role}`);
 }
-function removeMember(id){
+async function removeMember(id){
   if (!confirm('Remove this member from the workspace?')) return;
+  await apiCall(`/api/admin/members?id=${id}`, 'DELETE');
   MEMBERS = MEMBERS.filter(x=>x.id!==id);
   AUDIT.unshift({ who: state.auth.id, t:`Removed ${person(id)?.name||id} from workspace`, when:'now', kind:'security' });
   renderAdminMembers(); renderAdminKpi(); renderAuditLog();
@@ -2243,7 +2325,16 @@ document.addEventListener('click', e=>{
 });
 
 /* ═══════════════════════ INIT ═══════════════════════ */
-function init(){
+async function init(){
+  // Load data from API
+  const projects = await apiGetProjects();
+  const tasks = await apiGetTasks();
+  const members = await apiGetMembers();
+
+  if (projects?.length) PROJECTS = projects;
+  if (tasks?.length) TASKS = tasks;
+  if (members?.length) MEMBERS = members;
+
   // populate assignee filter
   $('#filterAssignee').innerHTML = '<option value="">Anyone</option>' + PEOPLE.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
   renderProjNav();
@@ -2263,14 +2354,17 @@ function init(){
 // Restore session if present, else show login
 function boot(){
   let saved = null;
-  try { saved = JSON.parse(localStorage.getItem('nebula.session')||'null'); } catch(_){}
-  if (saved && ACCOUNTS.find(a=>a.email===saved.email)){
-    state.auth = saved;
-    enterApp();
-  } else {
-    document.getElementById('app').classList.add('hidden');
-    document.getElementById('loginScreen').classList.remove('hidden');
-  }
+  try {
+    saved = JSON.parse(localStorage.getItem('nebula.session')||'null');
+    const token = localStorage.getItem('nebula.token');
+    if (saved && token) {
+      state.auth = { ...saved, token };
+      enterApp();
+      return;
+    }
+  } catch(_){}
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('loginScreen').classList.remove('hidden');
 }
 setTimeout(boot, 100);
 </script>
